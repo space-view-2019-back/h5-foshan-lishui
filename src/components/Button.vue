@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts" setup>
-import { withDefaults, ref } from 'vue'
+import { ref } from 'vue'
 
 type propsType = {
 	type?: string

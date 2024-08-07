@@ -11,8 +11,6 @@
 </template>
 
 <script lang="ts" setup>
-import {  withDefaults } from 'vue'
-
 type propsType = {
 	type?: string
 	align?: string

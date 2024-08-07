@@ -1,5 +1,5 @@
 <template>
-	<div class="function-box " :class="[props.align, props.type, props.size]">
+	<div class="function-box" :class="[props.align, props.type, props.size]">
 		<div class="title" v-if="props.title">{{ props.title }}</div>
 		<div class="content">
 			<slot> Slot </slot>
@@ -8,7 +8,6 @@
 </template>
 
 <script lang="ts" setup>
-import {  withDefaults } from 'vue'
 import { useMessage } from 'naive-ui'
 
 type PropsType = {

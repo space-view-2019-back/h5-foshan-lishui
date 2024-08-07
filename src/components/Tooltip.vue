@@ -3,12 +3,12 @@
 		<template #trigger>
 			<span> {{ title }} </span>
 		</template>
-	{{ title }}
+		{{ title }}
 	</NTooltip>
 </template>
 
 <script lang="ts" setup>
-import { withDefaults,  ref, watch, nextTick, onMounted } from 'vue'
+import { ref, watch, nextTick, onMounted } from 'vue'
 import { NTooltip } from 'naive-ui'
 
 type PropsType = {
@@ -32,8 +32,8 @@ watch([() => props.title], () => {
 	})
 })
 onMounted(() => {
-  console.log(props.title, 'props.title', props.text);
-  
+	console.log(props.title, 'props.title', props.text)
+
 	if (!props.text) {
 		deafultText.value = props.title
 	}

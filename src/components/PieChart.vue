@@ -8,7 +8,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted,  withDefaults, watch, nextTick, computed } from 'vue'
+import { onMounted, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import { waterStore } from '@/store/modules/water'
 
@@ -48,19 +48,29 @@ onMounted(() => {
 
 const setOption = () => {
 	option = {
-		color: ['#ccffff', '#00ccff', '#00ff00', '#ffff00', '#ff9b00', '#ff0000', '#fc8452', '#9a60b4', '#ea7ccc'],
+		color: [
+			'#ccffff',
+			'#00ccff',
+			'#00ff00',
+			'#ffff00',
+			'#ff9b00',
+			'#ff0000',
+			'#fc8452',
+			'#9a60b4',
+			'#ea7ccc',
+		],
 		series: [
 			{
 				name: '',
 				type: 'pie',
 				radius: ['30%', '60%'],
 				avoidLabelOverlap: false,
-        left: '-6%',
+				left: '-6%',
 				label: {
 					color: '#fff',
 					fontWeight: 'normal',
 					formatter(value: any) {
-						return value.name + value.percent + '%'  + ` (${ value.data.value })`
+						return value.name + value.percent + '%' + ` (${value.data.value})`
 					},
 				},
 				emphasis: {
@@ -84,7 +94,7 @@ const setOption = () => {
 				name: '',
 				type: 'pie',
 				radius: ['30%', '60%'],
-        left: '-6%',
+				left: '-6%',
 				avoidLabelOverlap: false,
 				label: {
 					show: false,
@@ -111,7 +121,17 @@ const setOption = () => {
 }
 const setMinOption = () => {
 	option = {
-		color: ['#ccffff', '#00ccff', '#00ff00', '#ffff00', '#ff9b00', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'],
+		color: [
+			'#ccffff',
+			'#00ccff',
+			'#00ff00',
+			'#ffff00',
+			'#ff9b00',
+			'#3ba272',
+			'#fc8452',
+			'#9a60b4',
+			'#ea7ccc',
+		],
 		series: [
 			{
 				name: 'Access From',

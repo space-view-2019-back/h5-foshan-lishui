@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts" setup>
-import {  withDefaults, watch, nextTick, ref } from 'vue'
+import { watch, nextTick, ref } from 'vue'
 import * as echarts from 'echarts/core'
 import {
 	TitleComponent,
