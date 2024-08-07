@@ -17,12 +17,18 @@
 				{{ date[1] }}
 			</span>
 		</div>
-		<div class="logOut" v-if="!hideIndex && user.userInfo.nickname">
-			<span class="user-name">{{ user.userInfo.nickname }}</span>
-			<img src="@/assets/images/log-out.png" alt="logout" @click="showLogOut" />
+		<div class="logOut">
+			<n-tooltip placement="bottom" trigger="hover">
+				<template #trigger>
+					<n-button text>
+						<img src="@/assets/images/log-out.png" alt="logout" @click="showLogOut" />
+					</n-button>
+				</template>
+				<span> 退出登录 </span>
+			</n-tooltip>
 		</div>
 
-		<div v-if="hideIndex" class="home-date">
+		<div v-if="false" class="home-date">
 			<div class="date">{{ date[0] }} {{ date[1] }}</div>
 			<div class="time">{{ date[2] }}</div>
 		</div>
@@ -36,6 +42,7 @@ import EvenBus from '@/utils/eventbus'
 import { userStore } from '@/store/modules/user'
 import { asyncData } from '@/store/modules/asyncData'
 import { logout } from '@/api/user/index'
+import { NTooltip, NButton } from 'naive-ui'
 
 type PropsType = {
 	index: string
@@ -77,13 +84,11 @@ const getLastPramNumber = async () => {
 }
 
 const showLogOut = () => {
-	const dialog = window.$dialog
-	dialog.warning({
+	window.$dialog.warning({
 		title: '是否确定退出登录？',
 		positiveText: '确定',
 		negativeText: '取消',
-		onPositiveClick: async () => {
-			await logout()
+		onPositiveClick: () => {
 			user.logOut()
 		},
 	})
@@ -242,8 +247,13 @@ onUnmounted(() => {
 		}
 	}
 	.logOut {
+		position: absolute !important;
 		display: flex;
 		align-items: center;
+		z-index: 1;
+
+		top: 30px;
+		right: 30px;
 		.user-name {
 			font-size: 18px;
 			margin-right: 10px;

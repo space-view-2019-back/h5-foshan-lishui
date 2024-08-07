@@ -5,27 +5,27 @@
 		<ToolbarLeft />
 		<ToolbarRight />
 		<CurrentWeather v-if="false" hideRouter />
-		<MonthBar :data="data" class="month-bar" v-show="!isSwipe" />
-		<Foot />
-
-		<SelectDateSwipe v-model:is-swipe="isSwipe" />
+		<div v-show="swipeVisible">
+			<SelectDateSwipe />
+		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import Header from '@/components/header.vue'
 import CurrentWeather from '@/components/CurrentWeather.vue'
-import MonthBar from '@/components/MonthBar.vue'
-import Foot from './components/foot.vue'
 import Map from './components/Map.vue'
 import SelectDateSwipe from './components/SelectDateSwipe.vue'
 import { timeList } from './hooks/const'
 import ToolbarLeft from './components/ToolbarLeft.vue'
 import ToolbarRight from './components/ToolbarRight.vue'
+import { swipeStroe } from '@/store/modules/swipeOption'
 
 const title = '空天地智能监测技术赋能城市水体生态治理场景示范'
-const isSwipe = ref<boolean>(false) // true-拉帘
+const swipe = swipeStroe()
+
+const swipeVisible = computed(() => swipe.show)
 
 const data = ref()
 onMounted(() => {

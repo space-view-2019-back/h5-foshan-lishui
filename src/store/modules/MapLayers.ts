@@ -10,6 +10,7 @@ interface Layers {
 	defaultWaterTime: string
 	defaultWaterIndex: string
 	regionLayers: LayerNode[]
+	legendOptions: ActiveNode[]
 }
 
 const clockStore = timeStore()
@@ -43,24 +44,22 @@ const PointLayers: LayerNode[] = [
 
 const RegionLayers: LayerNode[] = [
 	{
-		id: 0,
-		key: 'fsregion',
-		name: '佛山市',
-		active: false,
-	},
-	{
-		id: 1,
-		key: 'nanhaiqu',
-		name: '南海区',
-		layer: null,
-		active: false,
-	},
-	{
 		id: 2,
 		key: 'lishuizhen',
 		name: '里水镇',
 		layer: null,
 		active: true,
+	},
+]
+
+const LegendOptions: ActiveNode[] = [
+	{
+		label: '相对值',
+		active: true,
+	},
+	{
+		label: '绝对值',
+		active: false,
 	},
 ]
 
@@ -70,9 +69,10 @@ export const MapLayersStore = defineStore('mapLayer', {
 		return {
 			pointLayers: PointLayers, // 浮标数据
 			waterLayersMap: waterLayersMap,
-			defaultWaterTime: '20240413里水',
+			defaultWaterTime: '20240413',
 			defaultWaterIndex: 'NH3',
 			regionLayers: RegionLayers, // 蒙版
+			legendOptions: LegendOptions,
 		}
 	},
 	getters: {},
@@ -101,6 +101,10 @@ export const MapLayersStore = defineStore('mapLayer', {
 		async initShade() {
 			const activeRegion = this.regionLayers.find((e) => e.active)
 			await MapUtility.instance().addShadeByName(activeRegion!.key)
+		},
+		async initShadeReverse() {
+			const activeRegion = this.regionLayers.find((e) => e.active)
+			await MapUtility.instance().addShadeReverseByName(activeRegion!.key)
 		},
 		// 切换蒙版
 		async swithShadeLayer(node: LayerNode, isZoomTo = true) {

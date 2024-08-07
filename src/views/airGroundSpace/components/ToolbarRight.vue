@@ -1,12 +1,5 @@
 <template>
 	<div class="tool-bar">
-		<div class="date-select tool-bar-item">
-			<FunctionBox align="center" title="监测时间" type="atmosphere">
-				<Select :options="waterLayerOptions" :value="currentTime" @change="changeDate">
-					<span class="text">{{ getFormatDate }}</span>
-				</Select>
-			</FunctionBox>
-		</div>
 		<div class="waterParams tool-bar-item">
 			<FunctionBox align="center" title="水质参数" type="atmosphere">
 				<Button
@@ -18,6 +11,17 @@
 					>{{ node.name }}</Button
 				>
 				<Button :active="false" :disabled="true" key="ph">pH值</Button>
+			</FunctionBox>
+		</div>
+		<div class="legend tool-bar-item">
+			<FunctionBox align="center">
+				<Button
+					v-for="node in store.legendOptions"
+					:active="node.active"
+					:key="node.label"
+					@click="changeLegend(node)"
+					>{{ node.label }}</Button
+				>
 			</FunctionBox>
 		</div>
 		<div class="region tool-bar-item">
@@ -50,17 +54,8 @@ import markerIconUrl2 from '@/assets/imagesWater/marker.png'
 import threadUtil from '@/utils/threadUtil'
 import eventbus from '@/utils/eventbus'
 import { appendPoints } from '../hooks/const'
-const store = MapLayersStore()
 
-// 水质可选列表
-const waterLayerOptions = computed(() => {
-	const options = Object.keys(store.waterLayersMap).map((item) => {
-		return { label: formatDate(item), value: item }
-	})
-	// 排序
-	options.sort((a, b) => a.value.localeCompare(b.value))
-	return options
-})
+const store = MapLayersStore()
 
 // 时间格式化
 const formatDate = (date: string) => {
@@ -73,21 +68,6 @@ const formatDate = (date: string) => {
 	} else {
 		return `${year}年${month}月${day}日`
 	}
-}
-
-// 监测时间
-const getFormatDate = computed(() => {
-	const label = formatDate(currentTime.value)
-	if (label.length <= 11) {
-		return label
-	} else {
-		return label.slice(0, 10) + '...'
-	}
-})
-
-const currentTime = computed(() => store.defaultWaterTime)
-const changeDate = (value: string) => {
-	store.changeWaterTime(value)
 }
 
 const waterLayers = computed(() => {
@@ -227,26 +207,18 @@ const updateBuoyData = async () => {
 	}
 }
 
-onMounted(() => {
-	eventbus.$on('changeTime', (value: string) => {
-		if (
-			value === 'lishui' &&
-			!currentTime.value.includes('里水') &&
-			store.waterLayersMap['20230725里水']
-		) {
-			changeDate('20230725里水')
-		} else if (
-			value === 'no_lishui' &&
-			!['20210119', '20220404', '20231016'].includes(currentTime.value) &&
-			store.waterLayersMap['20210119']
-		) {
-			changeDate('20210119')
+/**
+ * 切换图例
+ */
+const changeLegend = (node: ActiveNode) => {
+	store.legendOptions.forEach((e) => {
+		if (e.label === node.label) {
+			e.active = true
+		} else {
+			e.active = false
 		}
 	})
-})
-onBeforeUnmount(() => {
-	eventbus.$off('changeTime')
-})
+}
 </script>
 
 <style lang="scss" scoped>
@@ -335,18 +307,11 @@ onBeforeUnmount(() => {
 	}
 }
 
+.legend {
+	height: 96px;
+}
 .waterParams {
 	height: 381px;
 	margin-top: 2px;
-}
-.date-select {
-	height: 70px;
-	.function-box {
-		background-image: url(@/assets/images/atmosphere-small.png);
-	}
-	.function-box {
-		padding-left: 0px;
-		padding-right: 0px;
-	}
 }
 </style>

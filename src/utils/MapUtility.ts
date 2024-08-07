@@ -13,7 +13,6 @@ import sectionIcon from '../assets/imagesWater/section.png'
 import { Extent, boundingExtent, extend, getTopLeft } from 'ol/extent'
 import WMTSTileGrid from 'ol/tilegrid/WMTS'
 import pakoUtil from '@/utils/pakoUtil.js'
-import { getAirStations, getRiverSections } from '@/api/atmosphere/station'
 import CircleStyle from 'ol/style/Circle'
 import { airStore } from '@/store/modules/air'
 import { StyleLike } from 'ol/style/Style'
@@ -141,7 +140,7 @@ export default class MapUtility {
 				// center: fromLonLat([106.7561064, 28.85]),
 				center: storeCommon.center,
 				zoom: storeCommon.zoom,
-				maxZoom: 21,
+				maxZoom: 18,
 			}),
 		})
 
@@ -536,6 +535,30 @@ export default class MapUtility {
 		})
 	}
 
+	public async addShadeReverseByName(fileName: string) {
+		await Service.get({
+			url: `/${fileName}.json`,
+			baseURL: '',
+		}).then((json) => {
+			const features = new GeoJSON().readFeatures(json.data)
+
+			const vecLayer = new VectorLayer({
+				source: new VectorSource({
+					features,
+				}),
+				style: (f) => {
+					return new Style({
+						fill: new Fill({
+							color: 'rgb(0, 0, 0)',
+						}),
+					})
+				},
+			})
+			vecLayer.set('name', fileName)
+			this.MapControl?.addLayer(vecLayer)
+		})
+	}
+
 	/**
 	 * 根据名称删除图层
 	 */
@@ -788,33 +811,6 @@ export default class MapUtility {
 		this.markerHeyongLayer?.getSource()?.clear()
 	}
 
-	public async addMicrostation(pstyle?: StyleLike, circle?: boolean, layer?: any): Promise<any> {
-		let features = await getAirStations()
-		if (circle) {
-			layer.layer = this.generateCircle(features)
-		}
-		// const nationalStation: any = features.find((f) => {
-		// 	return f.get('level') === 2
-		// })
-		// nationalStation['ol_uid'] = '9999'
-		// myAirStore.nationalStationName = nationalStation.get('name')
-		const src = new VectorSource({
-			features,
-		})
-		const vecLayer = new VectorLayer({
-			source: src,
-		})
-		this.airStationLayer = vecLayer
-		if (pstyle) {
-			vecLayer.setStyle(pstyle)
-		} else {
-			this.updateStyle('AQI', CommonUtil.DateTimeFormat(new Date()))
-		}
-		vecLayer.set('name', 'microstation')
-		MapUtility.instance().MapControl?.addLayer(vecLayer)
-		this.stationFeatures = features
-		return vecLayer
-	}
 	public async updateStyle(key: string, dateTime: string) {
 		this.airStationLayer?.setStyle(
 			new Style({
@@ -882,7 +878,7 @@ export default class MapUtility {
 			})
 			this.MapControl!.getView().fit(vectorSource.getExtent(), {
 				duration: 500,
-				padding: [100, 150, 130, 150],
+				padding: [90, 150, 20, 150],
 			})
 		}
 
@@ -1174,44 +1170,6 @@ export default class MapUtility {
 			return vecLayer
 			// this.riverFeatures = features
 		})
-	}
-	public async addRiverSection(pstyle?: StyleLike, circle?: boolean, layer?: any) {
-		const style = pstyle
-			? pstyle
-			: (f) => {
-					return new Style({
-						image: new Icon({
-							src: sectionIcon,
-						}),
-						text: new Text({
-							text: f.get('name'),
-							fill: new Fill({
-								color: 'white',
-							}),
-							font: '12px 微软雅黑',
-							offsetY: 25,
-							backgroundFill: new Fill({
-								color: 'rgba(59, 56, 79,0.8)',
-							}),
-							textAlign: 'center',
-							textBaseline: 'middle',
-						}),
-					})
-			  }
-		const autoFeatures = await getRiverSections(4)
-		if (circle) {
-			layer.layer = this.generateCircle(autoFeatures)
-		}
-		const l2 = new VectorLayer({
-			source: new VectorSource({
-				features: autoFeatures,
-			}),
-			style,
-		})
-		l2.set('name', 'section')
-		this.MapControl?.addLayer(l2)
-		this.waterStationFeatures = autoFeatures
-		return l2
 	}
 
 	//目标变化检测结果

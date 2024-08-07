@@ -1,52 +1,59 @@
 <template>
 	<div class="map-box">
 		<div id="map" class="box"></div>
+		<!-- 图例 -->
+		<img class="img" :src="legendUrl" alt="" />
 	</div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, computed } from 'vue'
 import 'ol/ol.css'
 import MapUtility from '@/utils/MapUtility'
 import Bus from '@/utils/eventbus'
 import { timeList, pointLabels } from '../hooks/const'
 import threadUtil from '@/utils/threadUtil'
 import { MapLayersStore } from '@/store/modules/MapLayers'
+import relativeUrl from '@/assets/imagesWater/relative.png'
+import absoluteUrl from '@/assets/imagesWater/absolute.png'
 
 const store = MapLayersStore()
+
+const legendUrl = computed(() => {
+	const relativeNodeActive = store.legendOptions.find((e) => e.label === '相对值')?.active
+	if (relativeNodeActive) {
+		return relativeUrl
+	} else {
+		return absoluteUrl
+	}
+})
 
 /**
  * 顺序（从底往上）：底图-各日期影像图-river-水质参数-湖泊矢量-markers-shade
  */
 async function initMap() {
 	await MapUtility.instance().InitMap('map')
+	// MapUtility.instance()
+	// 	.MapControl?.getView()
+	// 	.on('change:resolution', () => {
+	// 		const zoom = MapUtility.instance().MapControl?.getView().getZoom()
+	// 		console.log('当前缩放级别:', zoom)
+	// 	})
+	// 里边全黑
+	await store.initShadeReverse()
+	// 外层半透明黑
 	await store.initShade()
-	Bus.$emit('loadSelect')
-	// 从序列中选中一个默认时间
-	setDefaultActiveTimeNode('2023年7月(里水)')
+	// 加载时间序列影像，并打开默认数据
+	Bus.$emit('loadTimeListImages')
+	await threadUtil.sleep(500)
 	await MapUtility.instance().addLishuizhenRevier()
+	// 隔0.5秒之后加载水质参数图层
+	store.initLayer()
 	await threadUtil.sleep(1000)
 	await MapUtility.instance().addQiandenghu()
 	await MapUtility.instance().addHuangdongjing()
 	MapUtility.instance().addLabels(pointLabels)
-	// setTimeout(() => {
-	// 	MapUtility.instance().addWmsLayer({
-	// 		host: 'http://116.205.233.38:8080/geoserver/foshan/wms',
-	// 		layerName: 'foshan:lishui_sentinel2_20230119_COD_color',
-	// 		index: 1,
-	// 	})
-	// }, 2000)
 	// console.log(MapUtility.instance().MapControl?.getLayers())
-}
-
-/**
- * 设置timeList的默认选中
- */
-function setDefaultActiveTimeNode(label?: string) {
-	const node = timeList.find((item) => item.label === label)
-	const defaultNode = node || timeList[timeList.length - 1]
-	Bus.$emit('setIndex', defaultNode?.label)
-	Bus.$emit('selectHistory', defaultNode?.label)
 }
 
 onMounted(initMap)
@@ -60,6 +67,13 @@ onUnmounted(() => {})
 	background-color: rgb(0, 25, 46);
 }
 
+.img {
+	position: absolute;
+	right: 2%;
+	bottom: 60px;
+	width: 300px;
+}
+
 .layer-tip {
 	max-width: 300px;
 	height: 50%;
@@ -68,13 +82,12 @@ onUnmounted(() => {})
 	padding: 15px;
 	border-radius: 10px;
 	font-size: 16px;
+	z-index: 9999;
 
 	div {
 		display: flex;
 		flex-direction: row-reverse;
 	}
-
-	z-index: 9999;
 }
 #layer-tip-div {
 	display: flex;
@@ -108,12 +121,12 @@ onUnmounted(() => {})
 		position: absolute;
 		right: 0;
 		top: 0;
+		width: 25px;
+		text-align: center;
 		:hover {
 			color: yellow;
 			cursor: 'hand';
 		}
-		width: 25px;
-		text-align: center;
 	}
 	.close:hover {
 		color: yellow;

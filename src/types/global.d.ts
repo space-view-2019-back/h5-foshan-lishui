@@ -138,6 +138,10 @@ declare global {
 		value: string
 		layer?: Layer
 	}
+	declare interface ActiveNode {
+		label: string
+		active: boolean
+	}
 }
 
 declare module 'vue' {

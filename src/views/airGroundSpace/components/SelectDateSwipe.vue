@@ -1,5 +1,5 @@
 <template>
-	<div id="waht?" class="select-date-compare" v-show="isSwipe">
+	<div id="waht?" class="select-date-compare">
 		<n-select
 			v-model:value="storeRef.leftValue.value"
 			:options="getLeftOption"
@@ -11,7 +11,7 @@
 			class="my-select"
 		/>
 	</div>
-	<div id="waht?" class="select-date-compare-right" v-show="isSwipe">
+	<div id="waht?" class="select-date-compare-right">
 		<n-select
 			v-model:value="storeRef.rightVaue.value"
 			:options="getRightOption"
@@ -55,9 +55,6 @@ const getRightOption = computed(() => {
 	return storeRef.options.value.filter((item) => item.value !== storeRef.leftValue.value)
 })
 
-function setVisible(pVisible: boolean) {
-	emits('update:isSwipe', pVisible)
-}
 function handleUpdateValue(value: string, option: swipeOptionNode, right: boolean) {
 	if (option.layer) {
 		const l = toRaw(option.layer)
@@ -154,13 +151,11 @@ Bus.$on('selectHistory', selectHistory)
 Bus.$on('swipe', addToSwipe)
 Bus.$on('removeSwipe', removeSwipe)
 Bus.$on('loadSelect', loadSelect)
-Bus.$on('SwipeDataVisible', setVisible)
 onUnmounted(() => {
 	Bus.$off('selectHistory')
 	Bus.$off('swipe')
 	Bus.$off('removeSwipe')
 	Bus.$off('loadSelect')
-	Bus.$off('SwipeDataVisible')
 	Bus.$off('setPVCeilingStrokeWidth')
 })
 </script>

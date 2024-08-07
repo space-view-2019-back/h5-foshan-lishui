@@ -6,6 +6,10 @@ import { visualizer } from 'rollup-plugin-visualizer'
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [vue(), visualizer({ open: true, brotliSize: true, filename: 'report.html' })],
+	define: {
+		__VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+		// 你可以根据需要定义其他特性标志
+	},
 	server: {
 		host: '0.0.0.0',
 		https: false,

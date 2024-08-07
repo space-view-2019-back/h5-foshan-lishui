@@ -1,10 +1,4 @@
 #app {
-	.w-e-bar,
-	.w-e-bar-show,
-	.w-e-toolbar {
-		background-color: #ffffff;
-	}
-
 	// textarea - css vars
 	--w-e-textarea-bg-color: #fff;
 	--w-e-textarea-color: #333;
@@ -26,6 +20,12 @@
 	// modal - css vars
 	--w-e-modal-button-bg-color: #fafafa;
 	--w-e-modal-button-border-color: #d9d9d9;
+
+	.w-e-bar,
+	.w-e-bar-show,
+	.w-e-toolbar {
+		background-color: #ffffff;
+	}
 
 	.edit,
 	.edit-data-info {

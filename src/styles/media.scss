@@ -1,34 +1,5 @@
 @media screen and (max-width: 1899px) {
 	#app {
-		.ecology {
-			.siteType,
-			.data-type,
-			.atmosphereParams,
-			.report {
-				width: 100%;
-				height: auto;
-			}
-
-			.tool-bar {
-				width: 140px;
-				.textLen {
-					font-size: 12px;
-					transform: scale(0.9);
-				}
-				.check-box {
-					margin-bottom: 3px;
-				}
-				.content button {
-					width: 80% !important;
-					height: 40px;
-					.text {
-						font-size: 12px;
-						transform: scale(0.9);
-					}
-				}
-			}
-		}
-
 		.water {
 			.tool-bar {
 				width: 115px;

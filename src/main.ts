@@ -6,6 +6,7 @@ import VXETable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 
 import '@/utils/toRem'
+import '@/permission'
 
 /* 系统全局样式引入 */
 import '@/styles/index.scss'

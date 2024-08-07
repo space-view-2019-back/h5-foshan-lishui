@@ -1,5 +1,9 @@
 import { userToken } from '@/utils/const'
 
+export function setToken(token: string) {
+	return window.localStorage.setItem(userToken, token)
+}
+
 export function getToken() {
 	return getAuthCache(userToken)
 }

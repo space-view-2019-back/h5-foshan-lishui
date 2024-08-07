@@ -13,114 +13,38 @@ export const pointLabels = [
 
 export const timeList = [
 	{
-		label: '2016年(里水)', //里水镇
+		label: '2016年', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2016/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2016年11月-12月',
-		url: 'https://tiles.qxsjcloud.com/services/nanhai20161112/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2017年(里水)', //里水镇
+		label: '2017年', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2017/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2018年(里水)', //里水镇
+		label: '2018年', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2018/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2019年(里水)', //里水镇
+		label: '2019年', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2019/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2019年12月',
-		url: 'https://tiles.qxsjcloud.com/services/nanhai201912/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2020年(里水)', //里水镇
+		label: '2020年11月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2020/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2021年(里水)', //里水镇
+		label: '2021年11月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2021/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2021年1月4日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20210104Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年1月19日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20210119Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年1月29日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20210129Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年2月18日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20210218Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年5月',
-		url: 'https://tiles.qxsjcloud.com/services/nanhai202105/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年10月26日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20211026Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年11月',
-		url: 'https://tiles.qxsjcloud.com/services/foshanshi21_22/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年12月5日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20211205Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2021年12月10日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20211210Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2022年(里水)', //里水镇
+		label: '2022年9月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2022/tiles/{z}/{x}/{y}.png',
 	},
 	{
-		label: '2022年5月',
-		url: 'https://tiles.qxsjcloud.com/services/nanhai_202205/tiles/{z}/{x}/{y}.png',
+		label: '2023年7月', //里水镇
+		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2023/tiles/{z}/{x}/{y}.png',
 	},
-	{
-		label: '2022年10月11日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20221011Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2022年10月21日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20221021Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2022年11月25日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20221125Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2022年11月30日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20221130Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2023年1月19日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20230119Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2023年1月29日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20230129Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2023年2月28日',
-		url: 'https://tiles.qxsjcloud.com/services/nanhaiqu20230228Sentinel2/tiles/{z}/{x}/{y}.png',
-	},
-	{
-		label: '2023年7月(里水)', //里水镇
-		url: 'https://tiles.qxsjcloud.com/services/lishuizhen22_23/tiles/{z}/{x}/{y}.png',
-	},
-].filter((item) => !item.label.includes('日'))
+]
 
 const names = [
 	{
@@ -153,151 +77,7 @@ const names = [
 	},
 ]
 export const waterLayersMap: Record<string, LayerNode[]> = {
-	// '20210119': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:nanhai_sentinel2_20210119_L2A_extend_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms', // 跨域转发到：http://183.238.194.83:9002/geoserver/foshan/wms
-	// 	region: '南海区',
-	// })),
-	// '20220404': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:nanhai_sentinel2_20220404_L2A_MSS_extend_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '南海区',
-	// })),
-	// '20230119里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230119_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230129里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230129_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230218里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230218_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230228里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230228_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230305里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230305_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230603里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20230603_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20230725里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_20230725_PMS2_Ref_mosaic_Geo_ROI_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20231006里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20231006_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20231016里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20231016_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20231016': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:nanhai_sentinel2_20231016_L2A_MSS_extend_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '南海区',
-	// })),
-	// '20231120里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20231120_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20231125里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20231125_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20231225里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:nanhai_sentinel2_20231225_L2A_extend_ROI_${item.key}_color`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	// '20240413里水': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_sentinel2_20240413_Rectangle_ROI_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: '里水镇',
-	// })),
-	'20230119里水': names.map((item, index) => ({
+	'20230119': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -306,7 +86,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230129里水': names.map((item, index) => ({
+	'20230129': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -315,7 +95,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230218里水': names.map((item, index) => ({
+	'20230218': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -324,7 +104,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230228里水': names.map((item, index) => ({
+	'20230228': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -333,7 +113,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230305里水': names.map((item, index) => ({
+	'20230305': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -342,7 +122,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230603里水': names.map((item, index) => ({
+	'20230603': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -351,7 +131,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20230725里水': names.map((item, index) => ({
+	'20230725': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -360,7 +140,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20231006里水': names.map((item, index) => ({
+	'20231006': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -369,7 +149,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20231016里水': names.map((item, index) => ({
+	'20231016': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -378,7 +158,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20231120里水': names.map((item, index) => ({
+	'20231120': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -387,7 +167,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20231225里水': names.map((item, index) => ({
+	'20231225': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -396,7 +176,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
 	})),
-	'20240413里水': names.map((item, index) => ({
+	'20240413': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
@@ -404,33 +184,6 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
 		region: '里水镇',
-	})),
-	'20210119南海': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:nanhai_sentinel2_20210119_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-		region: '南海区',
-	})),
-	'20220404南海': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:nanhai_sentinel2_20220404_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-		region: '南海区',
-	})),
-	'20231016南海': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:nanhai_sentinel2_20231016_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-		region: '南海区',
 	})),
 }
 

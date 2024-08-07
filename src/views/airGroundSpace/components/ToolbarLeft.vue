@@ -11,18 +11,95 @@
 				>
 			</FunctionBox>
 		</div>
+		<div class="monitor-time tool-bar-item">
+			<FunctionBox align="center" title="监测时间" type="atmosphere">
+				<Button
+					v-for="node in waterLayerOptions"
+					:active="currentMonitorTime === node.value"
+					:key="node.value"
+					@click="changeMonitorDate(node.value)"
+					>{{ node.label }}</Button
+				>
+			</FunctionBox>
+		</div>
+		<div class="image-time tool-bar-item">
+			<FunctionBox align="center" title="影像时间" type="atmosphere">
+				<Button
+					v-for="node in options"
+					:active="currentTime === node.value"
+					:key="node.value"
+					@click="changeDate(node.value)"
+					>{{ node.label }}</Button
+				>
+			</FunctionBox>
+		</div>
+		<div class="swipe-wrapper tool-bar-item">
+			<FunctionBox>
+				<div class="swipe">
+					<SystemCheckBox
+						v-for="item in checkBoxList"
+						:key="item.label"
+						:active="item.value"
+						@click="changeCheckBox(item)"
+						>{{ item.label }}</SystemCheckBox
+					>
+				</div>
+			</FunctionBox>
+		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import Button from '@/components/Button.vue'
 import FunctionBox from '@/components/FunctionBox.vue'
 import { MapLayersStore } from '@/store/modules/MapLayers'
 import eventbus from '@/utils/eventbus'
+import { timeList } from '../hooks/const'
+import { Layer } from 'ol/layer'
+import MapUtility from '@/utils/MapUtility'
+import SystemCheckBox from '@/components/SystemCheckBox.vue'
+import { swipeStroe } from '@/store/modules/swipeOption'
 
 const store = MapLayersStore()
+const swipe = swipeStroe()
 const regionLayers = computed(() => store.regionLayers)
+
+// 水质可选列表
+const waterLayerOptions = computed(() => {
+	const options = Object.keys(store.waterLayersMap).map((item) => {
+		return { label: formatDate(item), value: item }
+	})
+	// 排序
+	options.sort((a, b) => b.value.localeCompare(a.value))
+	return options
+})
+// 监测时间
+const currentMonitorTime = computed(() => store.defaultWaterTime)
+const changeMonitorDate = (value: string) => {
+	store.changeWaterTime(value)
+}
+
+// 时间格式化
+function formatDate(date: string) {
+	const year = date.slice(0, 4)
+	const month = date.slice(4, 6)
+	const day = date.slice(6, 8)
+	const append = date.slice(8)
+	if (append) {
+		if (day) {
+			return `${year}年${month}月${day}日(${append})`
+		} else {
+			return `${year}年${month}月(${append})`
+		}
+	} else {
+		if (day) {
+			return `${year}年${month}月${day}日`
+		} else {
+			return `${year}年${month}月`
+		}
+	}
+}
 
 const swithShadeLayer = (node: LayerNode) => {
 	// 如果点击的是里水镇，跳转到2023年12月25日
@@ -34,6 +111,89 @@ const swithShadeLayer = (node: LayerNode) => {
 	// 切换蒙版
 	store.swithShadeLayer(node)
 }
+
+const options = computed(() => {
+	const tempOptions = timeList.map((e) => ({
+		label: e.label,
+		value: e.label,
+	}))
+	tempOptions.sort((a, b) => b.value.localeCompare(a.value))
+	return tempOptions
+})
+const currentTime = ref('')
+const changeDate = (value: string) => {
+	if (swipe.show) {
+		window.$message.warning('请先关闭拉帘对比')
+		return
+	}
+	currentTime.value = value
+	loadImages()
+}
+
+type LabelLayerMaps = {
+	[key: string]: layer
+}
+const labelLayerMaps: LabelLayerMaps = {}
+const loadImages = () => {
+	for (let i = 0; i < timeList.length; i++) {
+		// 所有图层放到shade下面
+		if (!labelLayerMaps[timeList[i].url]) {
+			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 1)
+			labelLayerMaps[timeList[i].url].set('name', timeList[i].label)
+
+			// 把数据存到拉帘对比的数组里, 并设置左右数据项
+			if (timeList.length > 1) {
+				swipe.options.push({
+					label: timeList[i].label,
+					value: timeList[i].label,
+					layer: labelLayerMaps[timeList[i].url],
+				})
+				swipe.setLeftValue(timeList[timeList.length - 2].label)
+				swipe.setRightValue(timeList[timeList.length - 1].label)
+			}
+		}
+		if (currentTime.value === timeList[i].label) {
+			labelLayerMaps[timeList[i].url].setVisible(true)
+		} else if (!currentTime.value && i === timeList.length - 1) {
+			labelLayerMaps[timeList[i].url].setVisible(true)
+			currentTime.value = timeList[i].label
+		} else {
+			labelLayerMaps[timeList[i].url].setVisible(false)
+		}
+	}
+}
+
+/**
+ * 拉帘对比
+ */
+const checkBoxList = ref([
+	{
+		label: '拉帘对比',
+		value: false,
+	},
+])
+const changeCheckBox = (item) => {
+	if (timeList.length <= 1) {
+		window.$message.warning('拉帘对比要求至少两期影像数据')
+		return
+	}
+	item.value = !item.value
+	swipe.setShow(item.value)
+	if (item.value) {
+		eventbus.$emit('swipe')
+	} else {
+		eventbus.$emit('removeSwipe')
+		loadImages()
+	}
+}
+
+onMounted(() => {
+	eventbus.$on('loadTimeListImages', loadImages)
+})
+
+onBeforeUnmount(() => {
+	eventbus.$off('loadTimeListImages')
+})
 </script>
 
 <style lang="scss" scoped>
@@ -68,17 +228,104 @@ const swithShadeLayer = (node: LayerNode) => {
 		:deep(.content) {
 			padding-top: 0px;
 			button {
+				background: none;
 				margin-bottom: 10px;
 				font-size: 12px;
+				// 文字阴影
+				text-shadow: 0px 0px 2px #000;
 			}
 		}
 	}
 }
 
 .shadeLayers {
-	height: 176px;
+	height: 86px;
 	.function-box {
 		background-image: url(@/assets/images/atmosphere-small.png);
+	}
+}
+
+.monitor-time,
+.image-time {
+	.function-box {
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+	.text {
+		// 文字超出不换行，用省略号
+		text-align: center;
+		white-space: nowrap;
+		overflow: hidden;
+		// text-overflow: ellipsis;
+	}
+	.button {
+		padding: 0 !important;
+		width: 100px !important;
+		margin-bottom: 0 !important;
+	}
+	.active {
+		color: #00e6ff;
+	}
+}
+
+.monitor-time {
+	:deep(.content) {
+		min-height: 66px !important;
+		max-height: 98px !important;
+		overflow-y: auto;
+		/* 隐藏滚动条 */
+		scrollbar-width: none;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+}
+
+.image-time {
+	:deep(.content) {
+		min-height: 98px !important;
+		max-height: min(calc(100vh - 560px), 200px) !important;
+		overflow-y: auto;
+		/* 隐藏滚动条 */
+		scrollbar-width: none;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+}
+
+.swipe-wrapper {
+	height: 48px;
+	padding-top: 5px;
+	font-size: 12px;
+	.swipe {
+		padding: 0 5px;
+		.check-box {
+			margin-top: 5px;
+			.check {
+				margin-right: 5px;
+			}
+			::v-deep(.text) {
+				text-align: center;
+			}
+		}
+		::v-deep(.n-checkbox-box-wrapper) {
+			width: 16px;
+			height: 14px;
+			.n-checkbox-box {
+				width: 14px;
+				height: 14px;
+				border-radius: 3px;
+			}
+		}
+		::v-deep(.n-checkbox__label) {
+			flex: 1;
+			display: inline-block;
+			text-align: center;
+			padding: 0 !important;
+			height: 14px;
+			line-height: 14px;
+		}
 	}
 }
 </style>
