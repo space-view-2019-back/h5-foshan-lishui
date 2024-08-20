@@ -23,6 +23,8 @@ import markerIcon from '@/assets/images/local.png'
 import { gcj02towgs84 } from './Gc02toWGS84'
 import gcj02Mecator from '@/utils/gcj02Proj'
 import { Coordinate } from 'ol/coordinate'
+import { getRiverSections } from '@/api/atmosphere/station'
+
 // https://v0.yiketianqi.com/free/day?appid=86866854&appsecret=LVfB3XTg&cityid=CN101043300
 const storeCommon = commonStore()
 const myAirStore = airStore()
@@ -186,6 +188,45 @@ export default class MapUtility {
 		// 	layerName: 'bound',
 		// 	index: 0,
 		// })
+	}
+
+	public async addRiverSection(pstyle?: StyleLike, circle?: boolean, layer?: any) {
+		const style = pstyle
+			? pstyle
+			: (f) => {
+					return new Style({
+						image: new Icon({
+							src: sectionIcon,
+						}),
+						text: new Text({
+							text: f.get('name'),
+							fill: new Fill({
+								color: 'white',
+							}),
+							font: '12px 微软雅黑',
+							offsetY: 25,
+							backgroundFill: new Fill({
+								color: 'rgba(59, 56, 79,0.8)',
+							}),
+							textAlign: 'center',
+							textBaseline: 'middle',
+						}),
+					})
+			  }
+		const autoFeatures = await getRiverSections(4)
+		if (circle) {
+			layer.layer = this.generateCircle(autoFeatures)
+		}
+		const l2 = new VectorLayer({
+			source: new VectorSource({
+				features: autoFeatures,
+			}),
+			style,
+		})
+		l2.set('name', 'section')
+		this.MapControl?.addLayer(l2)
+		this.waterStationFeatures = autoFeatures
+		return l2
 	}
 	/**
 	 * Add a wms layer to map with giving url and layer name

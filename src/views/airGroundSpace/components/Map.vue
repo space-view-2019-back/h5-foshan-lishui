@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted, computed } from 'vue'
+import { onMounted, onUnmounted, computed, ref } from 'vue'
 import 'ol/ol.css'
 import MapUtility from '@/utils/MapUtility'
 import Bus from '@/utils/eventbus'
@@ -16,6 +16,12 @@ import threadUtil from '@/utils/threadUtil'
 import { MapLayersStore } from '@/store/modules/MapLayers'
 import relativeUrl from '@/assets/imagesWater/relative.png'
 import absoluteUrl from '@/assets/imagesWater/absolute.png'
+import VectorSource from 'ol/source/Vector'
+import VectorLayer from 'ol/layer/Vector'
+import { Fill, Icon, Style, Text } from 'ol/style'
+import buoyIcon from '@/assets/imagesWater/buoy.png'
+import { Feature, Overlay } from 'ol'
+import { Point } from 'ol/geom'
 
 const store = MapLayersStore()
 
@@ -52,8 +58,129 @@ async function initMap() {
 	await threadUtil.sleep(1000)
 	await MapUtility.instance().addQiandenghu()
 	await MapUtility.instance().addHuangdongjing()
+	await MapUtility.instance().addRiverSection()
 	MapUtility.instance().addLabels(pointLabels)
+	MapUtility.instance().MapControl?.on('pointermove', (e) => {
+		const hit = MapUtility.instance().MapControl?.hasFeatureAtPixel(e.pixel, {
+			layerFilter: (layer) => {
+				return layer.get('name') == 'section' || layer.get('name') == 'buoy'
+			},
+		})
+		MapUtility.instance().MapControl!.getTargetElement().style.cursor = hit ? 'pointer' : ''
+	})
+	MapUtility.instance().MapControl?.on('singleclick', (e) => {
+		var features = MapUtility.instance().MapControl?.getFeaturesAtPixel(e.pixel, {
+			hitTolerance: 1,
+			layerFilter: (layer) => {
+				return layer.get('name') == 'section'
+			},
+		})
+
+		if (features!.length > 0 && features![0].get('type')) {
+			Bus.$emit('showWaterMonitoringModal', features![0].get('id'))
+		}
+	})
+	initBuoy()
 	// console.log(MapUtility.instance().MapControl?.getLayers())
+}
+
+/**
+ * 浮标图层
+ */
+
+let socket: WebSocket
+const buoyUrl = 'ws://183.238.194.83:9092/socket/message' + '/10'
+let buoySource: VectorSource
+interface BuoyParam {
+	atmHeat: number
+	atmHum: number
+	pressure: number
+	windSpeed: number
+	windDirection: number
+	waterHeat: number
+}
+interface Buoy {
+	no: string
+	lat: number
+	lng: number
+	param?: BuoyParam
+}
+const currentBuoy = ref<Buoy>()
+
+const initBuoy = () => {
+	socket = new WebSocket(buoyUrl)
+	socket.onopen = () => {
+		console.log('连接成功')
+	}
+	socket.onmessage = (msg) => {
+		console.log(msg.data)
+		const data = JSON.parse(msg.data)
+		if (data.content.no) {
+			console.log(data.content)
+			updateBuoyLocation([data.content])
+		}
+	}
+
+	buoySource = new VectorSource()
+	const buoyLayer = new VectorLayer({
+		source: buoySource,
+		style: (f) => {
+			return new Style({
+				image: new Icon({
+					src: buoyIcon,
+					scale: 0.06,
+				}),
+				text: new Text({
+					text: f.get('no'),
+					fill: new Fill({
+						color: 'white',
+					}),
+					font: '12px 微软雅黑',
+					offsetY: 30,
+					backgroundFill: new Fill({
+						color: 'rgba(59, 56, 79,0.8)',
+					}),
+					textAlign: 'center',
+					textBaseline: 'middle',
+				}),
+			})
+		},
+	})
+	buoyLayer.set('name', 'buoy')
+	MapUtility.instance()
+		.MapControl?.getLayers()
+		.insertAt(MapUtility.instance().MapControl!.getLayers().getLength() - 1, buoyLayer)
+	// MapUtility.instance().MapControl?.addLayer(buoyLayer)
+	MapUtility.instance().MapControl?.on('singleclick', (e) => {
+		var features = MapUtility.instance().MapControl?.getFeaturesAtPixel(e.pixel, {
+			hitTolerance: 1,
+			layerFilter: (layer) => {
+				return layer.get('name') == 'buoy'
+			},
+		})
+		if (features!.length > 0) {
+			currentBuoy.value = {
+				no: features![0].get('no'),
+				lat: features![0].get('lat'),
+				lng: features![0].get('lng'),
+			}
+			Bus.$emit('showWaterBuoyModal')
+		}
+	})
+}
+
+const updateBuoyLocation = (buoyList: Buoy[]) => {
+	buoySource.clear()
+	const features: Feature[] = []
+	buoyList.forEach((buoy) => {
+		const g = new Point([buoy.lat, buoy.lng])
+		const f = new Feature(g)
+		features.push(f)
+		f.set('no', buoy.no)
+		f.set('lat', buoy.lat)
+		f.set('lng', buoy.lng)
+	})
+	buoySource.addFeatures(features)
 }
 
 onMounted(initMap)

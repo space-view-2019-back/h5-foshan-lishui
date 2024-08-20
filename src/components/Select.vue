@@ -35,7 +35,7 @@ type Options = { label: string; value: string; disabled?: boolean }[]
 type PropsType = {
 	options: Options
 	size?: string
-	value?: string
+	value?: string | any
 	filed?: string
 	disabled?: string[]
 	type?: string

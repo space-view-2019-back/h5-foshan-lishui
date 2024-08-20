@@ -37,11 +37,99 @@
 				</div>
 			</FunctionBox>
 		</div>
+		<!-- 水质浮标数据弹窗 -->
+		<NModal
+			v-model:show="isWaterBuoyModal"
+			class="parameter-index water-monitor"
+			preset="card"
+			size="huge"
+			:bordered="false"
+			style="width: 74.625rem"
+		>
+			<template #header>
+				<div class="title">
+					<div class="mack">
+						<img src="@/assets/images/mack.png" alt="" />
+					</div>
+					<div class="content">
+						<div class="title">浮标数据</div>
+						<div class="select date btn prohibit">
+							<SelectDate
+								type="datetimerange"
+								format="yyyy-MM-DD HH:mm:ss"
+								:show-close="false"
+								:value="waterModalDefaultTime"
+								text-align="left"
+							/>
+						</div>
+						<div class="btn" :class="{ prohibit: exportLoading }">
+							<div @click="BuoyExcel">
+								{{ exportLoading ? '正在导出...' : '导出' }}
+							</div>
+						</div>
+					</div>
+				</div>
+			</template>
+
+			<NCard>
+				<BuoyDataTable
+					:loading="tableLoading"
+					:data="BuoyData"
+					:current="BuoyListCurrent"
+					:total="BuoyListTotal"
+				/>
+			</NCard>
+		</NModal>
+
+		<!-- 水质监测站数据弹窗 -->
+		<NModal
+			v-model:show="showWaterMonitoringModal"
+			class="parameter-index water-monitor"
+			preset="card"
+			size="huge"
+			:bordered="false"
+			style="width: 74.625rem"
+		>
+			<template #header>
+				<div class="title">
+					<div class="mack">
+						<img src="@/assets/images/mack.png" alt="" />
+					</div>
+					<div class="content">
+						<div class="title">水质监测点</div>
+						<div class="btn type">
+							<Select :options="systemSelectOptions" @change="setParameterIndexDataType" :value="1">
+								<span class="text">{{ systemSelectOptions[0].label }}</span>
+							</Select>
+						</div>
+						<div class="select date btn">
+							<SelectDate
+								type="datetimerange"
+								format="yyyy-MM-DD HH:mm:ss"
+								@change="change2"
+								:show-close="false"
+								:value="waterModalDefaultTime2"
+								text-align="left"
+							/>
+						</div>
+						<div class="btn" :class="{ prohibit: exportLoading2 }">
+							<div @click="excel">
+								{{ exportLoading2 ? '正在导出...' : '导出' }}
+							</div>
+						</div>
+					</div>
+				</div>
+			</template>
+
+			<NCard>
+				<WaterMonitoringStation :dateTime="dateTime" :stationId="stationId" />
+			</NCard>
+		</NModal>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, toRaw } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, toRaw, watch, onUnmounted } from 'vue'
 import Button from '@/components/Button.vue'
 import FunctionBox from '@/components/FunctionBox.vue'
 import { MapLayersStore } from '@/store/modules/MapLayers'
@@ -49,11 +137,17 @@ import Select from '@/components/Select.vue'
 import SystemCheckBox from '@/components/SystemCheckBox.vue'
 import { buoyDataList } from '@/api/waterEnv/index'
 import MapUtility from '@/utils/MapUtility'
-import markerIconUrl from '@/assets/imagesWater/buoy0.png'
 import markerIconUrl2 from '@/assets/imagesWater/marker.png'
 import threadUtil from '@/utils/threadUtil'
-import eventbus from '@/utils/eventbus'
+import Bus from '@/utils/eventbus'
 import { appendPoints } from '../hooks/const'
+import { NModal, NCard } from 'naive-ui'
+import { plusDay, format } from '@/utils/Date'
+import BuoyDataTable from './BuoyData.vue'
+import WaterMonitoringStation from './WaterMonitoringStation.vue'
+import SelectDate from '@/components/selectDate.vue'
+import { exportExcelFront } from '@/utils/index'
+import moment from 'moment'
 
 const store = MapLayersStore()
 
@@ -82,39 +176,12 @@ const switchLayer = (node: LayerNode) => {
 
 const showCheckBox = async (node: LayerNode) => {
 	if (node.key === 'buoyData') {
-		await changebuoyLayer(node)
+		// await changebuoyLayer(node)
 	} else if (node.key === 'monitor') {
 		await changeMonitorLayer(node)
 	} else if (node.key === 'ps_hb1') {
 		await changeDeformationLayer(node)
 	}
-}
-
-// 浮标数据显隐
-const isBuoyOpen = ref(false)
-const changebuoyLayer = async (node: LayerNode) => {
-	if (node.active) {
-		MapUtility.instance().clearBuoLabels()
-		node.active = false
-		isBuoyOpen.value = false
-	} else {
-		const points = await getBuoyData()
-		if (points) {
-			MapUtility.instance().addBuoLabels(points, {
-				layerName: '浮标',
-				markerIcon: markerIconUrl,
-			})
-			node.active = true
-			isBuoyOpen.value = true
-			// 缩放至浮标
-			MapUtility.instance().zoomToPoints(points.map((e) => [e.x, e.y]))
-		}
-		// 开启自动监测
-		updateBuoyData()
-	}
-	// setTimeout(() => {
-	// 	console.log(MapUtility.instance().MapControl?.getLayers())
-	// }, 2000)
 }
 
 // 河涌监测站显隐
@@ -173,40 +240,6 @@ const changeDeformationLayer = async (node: LayerNode) => {
 	}
 }
 
-const getBuoyData = async () => {
-	const res = await buoyDataList({
-		current: 1,
-		pages: 10,
-	})
-	if (res.data?.success) {
-		const points = (res.data.info.records || []).map((e) => {
-			return {
-				x: e.longitude,
-				y: e.latitude,
-				name: '',
-				scale: 0.75,
-			}
-		})
-		return points.concat(appendPoints())
-	}
-}
-
-const updateBuoyData = async () => {
-	while (true) {
-		if (!isBuoyOpen.value) {
-			break
-		}
-		await threadUtil.sleep(1000 * 60)
-		const points = await getBuoyData()
-		if (points && isBuoyOpen.value) {
-			MapUtility.instance().addBuoLabels(points, {
-				layerName: '浮标',
-				markerIcon: markerIconUrl,
-			})
-		}
-	}
-}
-
 /**
  * 切换图例
  */
@@ -219,6 +252,111 @@ const changeLegend = (node: ActiveNode) => {
 		}
 	})
 }
+
+/**
+ * 浮标
+ */
+const isWaterBuoyModal = ref<boolean>(false)
+const tableLoading = ref(false)
+// 修改时间
+const waterModalDefaultTime = ref<any>([
+	new Date(plusDay(format(Date.now(), 'YYYY-MM-DD HH:mm:ss'), -10)),
+	new Date(format(Date.now(), 'YYYY-MM-DD HH:mm:ss')),
+])
+
+const BuoyData = ref<any>([])
+const BuoyListCurrent = ref(1)
+const BuoyListTotal = ref(0)
+onMounted(async () => {
+	Bus.$on('showWaterBuoyModal', () => {
+		isWaterBuoyModal.value = true
+		BuoyListCurrent.value = 1
+		getData()
+	})
+})
+
+const getData = async () => {
+	try {
+		tableLoading.value = true
+		const query = ref({
+			current: BuoyListCurrent.value,
+			pages: 10,
+		})
+		const res = await buoyDataList(query.value)
+		const { success, info } = res.data
+		if (success) {
+			BuoyData.value = info.records
+			BuoyListTotal.value = info.total
+		}
+		tableLoading.value = false
+	} catch (error) {
+		tableLoading.value = false
+	}
+}
+
+Bus.$on('WaterBuoyPageChange', (page: number) => {
+	BuoyListCurrent.value = page
+	getData()
+})
+
+// 导出excel
+let exportTimer: any = ''
+const exportLoading = ref(false)
+const BuoyExcel = async () => {
+	clearTimeout(exportTimer)
+	exportTimer = setTimeout(async () => {
+		exportLoading.value = true
+		exportExcelFront('BuoyIndexTable', '浮标数据', () => {
+			setTimeout(() => {
+				exportLoading.value = false
+			}, 1000)
+		})
+	})
+}
+
+/**
+ * 平洲
+ */
+const stationId = ref<string>('')
+const showWaterMonitoringModal = ref<boolean>(false)
+const systemSelectOptions = ref<OptionType[]>([{ label: '微站', value: '1', id: '1' }])
+const ParameterIndexDataType = ref<string>(systemSelectOptions.value[0].value)
+const exportLoading2 = ref(false)
+const waterModalDefaultTime2 = ref<any>([
+	new Date(plusDay(format(Date.now(), 'YYYY-MM-DD HH:mm:ss'), -10)),
+	new Date(format(Date.now(), 'YYYY-MM-DD HH:mm:ss')),
+])
+// moment 获取10天前时间
+
+const dateTime = ref<any>([
+	moment(Date.now()).subtract(10, 'days').format('YYYY-MM-DD HH:mm:ss'),
+	moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+])
+
+const change2 = (time: string[]) => {
+	dateTime.value = time
+}
+
+const setParameterIndexDataType = (dataType: string) => {
+	ParameterIndexDataType.value = systemSelectOptions.value.find(
+		(item) => item.value === dataType
+	)!.value
+}
+
+const excel = () => {
+	Bus.$emit('WaterExportExcel')
+}
+onMounted(async () => {
+	Bus.$on('showWaterMonitoringModal', (id: string) => {
+		stationId.value = id
+		showWaterMonitoringModal.value = true
+	})
+})
+
+onUnmounted(() => {
+	Bus.$off('showWaterBuoyModal')
+	Bus.$off('WaterBuoyPageChange')
+})
 </script>
 
 <style lang="scss" scoped>
@@ -255,7 +393,7 @@ const changeLegend = (node: ActiveNode) => {
 }
 .region {
 	width: 100%;
-	height: 76px;
+	height: 46px;
 	padding-top: 5px;
 	font-size: 12px;
 	.switch {

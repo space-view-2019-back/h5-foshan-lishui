@@ -142,6 +142,11 @@ declare global {
 		label: string
 		active: boolean
 	}
+	export type getWaterHldmSzjzModal = {
+		city: string
+		value: string
+		level: string
+	}
 }
 
 declare module 'vue' {

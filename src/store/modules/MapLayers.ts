@@ -16,13 +16,13 @@ interface Layers {
 const clockStore = timeStore()
 
 const PointLayers: LayerNode[] = [
-	{
-		id: 0,
-		key: 'buoyData',
-		name: '浮标数据',
-		active: false,
-		disabled: false,
-	},
+	// {
+	// 	id: 0,
+	// 	key: 'buoyData',
+	// 	name: '浮标数据',
+	// 	active: false,
+	// 	disabled: false,
+	// },
 	{
 		id: 1,
 		key: 'monitor',
@@ -69,7 +69,7 @@ export const MapLayersStore = defineStore('mapLayer', {
 		return {
 			pointLayers: PointLayers, // 浮标数据
 			waterLayersMap: waterLayersMap,
-			defaultWaterTime: '20240413',
+			defaultWaterTime: '20230725',
 			defaultWaterIndex: 'NH3',
 			regionLayers: RegionLayers, // 蒙版
 			legendOptions: LegendOptions,

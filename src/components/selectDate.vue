@@ -177,7 +177,7 @@ type propsType = {
 	format?: string
 	showClose?: boolean
 	value?: null
-	date?: number
+	date?: number | Date | null
 	textAlign?: string // 'left' | ''
 }
 

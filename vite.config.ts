@@ -20,6 +20,10 @@ export default defineConfig({
 			//     changeOrigin: true,
 			//     rewrite: (path) => path.replace(/^\/baseApi/, ''),
 			//   },
+			// '/eepfs': {
+			// 	target: 'http://183.238.194.83:9002/',
+			// 	changeOrigin: true,
+			// },
 			'/bd': {
 				target: 'http://183.238.194.83:9002/bd/',
 				changeOrigin: true,
