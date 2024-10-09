@@ -9,9 +9,6 @@
 					@click="swithShadeLayer(node)"
 					>{{ node.name }}</Button
 				>
-				<Button v-for="node in scenes" :key="node.key" @click="goScene(node.key)">{{
-					node.name
-				}}</Button>
 			</FunctionBox>
 		</div>
 		<div class="monitor-time tool-bar-item">
@@ -59,7 +56,6 @@ import FunctionBox from '@/components/FunctionBox.vue'
 import { MapLayersStore } from '@/store/modules/MapLayers'
 import eventbus from '@/utils/eventbus'
 import { timeList } from '../hooks/const'
-import { Layer } from 'ol/layer'
 import MapUtility from '@/utils/MapUtility'
 import SystemCheckBox from '@/components/SystemCheckBox.vue'
 import { swipeStroe } from '@/store/modules/swipeOption'
@@ -70,9 +66,18 @@ const regionLayers = computed(() => store.regionLayers)
 
 // 水质可选列表
 const waterLayerOptions = computed(() => {
-	const options = Object.keys(store.waterLayersMap).map((item) => {
-		return { label: formatDate(item), value: item }
-	})
+	const currentRegion = store.regionLayers.find((e) => e.active)?.key
+	const options = Object.keys(store.waterLayersMap)
+		.map((item) => {
+			return { label: formatDate(item), value: item }
+		})
+		.filter((e) => {
+			if (currentRegion === 'lishuizhen') {
+				return e.label.includes('ls')
+			} else if (currentRegion === 'siyou') {
+				return e.label.includes('sy')
+			}
+		})
 	// 排序
 	options.sort((a, b) => b.value.localeCompare(a.value))
 	return options
@@ -106,13 +111,12 @@ function formatDate(date: string) {
 
 const swithShadeLayer = (node: LayerNode) => {
 	// 如果点击的是里水镇，跳转到2023年12月25日
-	if (!node.active && node.name === '里水镇') {
-		eventbus.$emit('changeTime', 'lishui')
+	if (!node.active && node.name === '里水河流域') {
+		store.swithShadeLayer(node)
 	} else if (!node.active) {
-		eventbus.$emit('changeTime', 'no_lishui')
+		store.swithShadeLayer(node)
 	}
 	// 切换蒙版
-	store.swithShadeLayer(node)
 }
 
 const options = computed(() => {
@@ -199,9 +203,9 @@ onBeforeUnmount(() => {
 })
 
 const scenes = [
-	{ name: '场景1(福西村水域)', key: 'fuxi' },
-	{ name: '场景2(建星村水域)', key: 'jianxing' },
-	{ name: '罗村四友塘', key: 'siyou' },
+	// { name: '场景1(福西村水域)', key: 'fuxi' },
+	// { name: '场景2(建星村水域)', key: 'jianxing' },
+	// { name: '罗村四友塘', key: 'siyou' },
 	// { name: '环职院月牙湖', key: 'siyou' },
 ]
 const goScene = (key: string) => {
@@ -263,7 +267,7 @@ const goScene = (key: string) => {
 	margin-bottom: 0 !important;
 }
 .shadeLayers {
-	height: 158px;
+	height: 128px;
 	width: 112px;
 	border-radius: 12px !important;
 	overflow: hidden;

@@ -57,6 +57,10 @@ export const timeList = [
 		label: '2024年2月', //里水镇
 		url: ' https://tiles.qxsjcloud.com/services/lishuizhen2024/tiles/{z}/{x}/{y}.png',
 	},
+	{
+		label: '2024年6月', //里水镇
+		url: ' http://192.168.0.80:8080/services/lishuizhen202416-24-43/tiles/{z}/{x}/{y}.png',
+	},
 ]
 
 const names = [
@@ -90,14 +94,14 @@ const names = [
 	},
 ]
 export const waterLayersMap: Record<string, LayerNode[]> = {
-	'20230725': names.map((item, index) => ({
+	'20230725_ls': names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
 		layerName: `foshan:lishui_GF2_20230725_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-		region: '里水镇',
+		region: 'lishuizhen',
 	})),
 	'20230715_sy': names.map((item, index) => ({
 		id: index,
@@ -106,6 +110,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:siyou_GF2_20230715_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'siyou',
 	})),
 	'20240212_fx': names.map((item, index) => ({
 		id: index,
@@ -114,6 +119,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:fuxi_GF2_20240212_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'fuxi',
 	})),
 	'20240212_jx': names.map((item, index) => ({
 		id: index,
@@ -122,6 +128,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:jianxing_GF2_20240212_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'jianxing',
 	})),
 	'20240805_fx': names.map((item, index) => ({
 		id: index,
@@ -130,6 +137,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:fuxi_GF6_20240805_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'fuxi',
 	})),
 	'20240805_jx': names.map((item, index) => ({
 		id: index,
@@ -138,6 +146,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:jianxing_GF6_20240805_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'jianxing',
 	})),
 	'20240805_sy': names.map((item, index) => ({
 		id: index,
@@ -146,6 +155,7 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		layerName: `foshan:siyou_GF6_20240805_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
+		region: 'siyou',
 	})),
 }
 

@@ -50,6 +50,13 @@ const RegionLayers: LayerNode[] = [
 		layer: null,
 		active: true,
 	},
+	{
+		id: 2,
+		key: 'siyou',
+		name: '罗村四友塘',
+		layer: null,
+		active: false,
+	},
 ]
 
 const LegendOptions: ActiveNode[] = [
