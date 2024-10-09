@@ -8,8 +8,12 @@ router.beforeEach(async (to, from, next) => {
 	const user = userStore()
 
 	if (user.token) {
-		// 登录成功，直接放行
-		next()
+		if (to.path === '/login') {
+			next('/home')
+		} else {
+			// 登录成功，直接放行
+			next()
+		}
 	} else {
 		// 未登录可以访问白名单页面
 		if (whiteList.indexOf(to.path) !== -1) {

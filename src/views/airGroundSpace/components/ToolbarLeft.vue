@@ -9,6 +9,9 @@
 					@click="swithShadeLayer(node)"
 					>{{ node.name }}</Button
 				>
+				<Button v-for="node in scenes" :key="node.key" @click="goScene(node.key)">{{
+					node.name
+				}}</Button>
 			</FunctionBox>
 		</div>
 		<div class="monitor-time tool-bar-item">
@@ -18,7 +21,7 @@
 					:active="currentMonitorTime === node.value"
 					:key="node.value"
 					@click="changeMonitorDate(node.value)"
-					>{{ node.label }}</Button
+					>{{ node.label.slice(2) }}</Button
 				>
 			</FunctionBox>
 		</div>
@@ -88,9 +91,9 @@ function formatDate(date: string) {
 	const append = date.slice(8)
 	if (append) {
 		if (day) {
-			return `${year}年${month}月${day}日(${append})`
+			return `${year}年${month}月${day}日${append}`
 		} else {
-			return `${year}年${month}月(${append})`
+			return `${year}年${month}月${append}`
 		}
 	} else {
 		if (day) {
@@ -194,17 +197,33 @@ onMounted(() => {
 onBeforeUnmount(() => {
 	eventbus.$off('loadTimeListImages')
 })
+
+const scenes = [
+	{ name: '场景1(福西村水域)', key: 'fuxi' },
+	{ name: '场景2(建星村水域)', key: 'jianxing' },
+	{ name: '罗村四友塘', key: 'siyou' },
+	// { name: '环职院月牙湖', key: 'siyou' },
+]
+const goScene = (key: string) => {
+	console.log(key)
+	MapUtility.instance().zoomToJsonLayersByName(key)
+}
 </script>
 
 <style lang="scss" scoped>
 .tool-bar {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 140px;
+
 	position: absolute;
 	top: 110px;
-	left: 25px;
-	width: 105px;
+	left: 15px;
+	// width: 105px;
 	height: calc(100% - 160px);
 	overflow-y: auto;
-	overflow-x: hidden;
+	// overflow-x: visible;
 	z-index: 1;
 	user-select: none;
 	&::-webkit-scrollbar {
@@ -222,7 +241,7 @@ onBeforeUnmount(() => {
 }
 .tool-bar-item {
 	margin-bottom: 13px;
-	width: 100%;
+	width: 105px;
 	.function-box {
 		background-image: url(@/assets/images/atmosphereParams.png);
 		:deep(.content) {
@@ -237,11 +256,24 @@ onBeforeUnmount(() => {
 		}
 	}
 }
-
+.button {
+	height: 28px !important;
+	padding: 0 !important;
+	width: 100px !important;
+	margin-bottom: 0 !important;
+}
 .shadeLayers {
-	height: 86px;
+	height: 158px;
+	width: 112px;
+	border-radius: 12px !important;
+	overflow: hidden;
 	.function-box {
-		background-image: url(@/assets/images/atmosphere-small.png);
+		.button {
+			width: auto !important;
+		}
+		.active {
+			color: #00e6ff;
+		}
 	}
 }
 
@@ -269,12 +301,16 @@ onBeforeUnmount(() => {
 }
 
 .monitor-time {
+	width: 112px;
 	:deep(.content) {
 		min-height: 66px !important;
-		max-height: 98px !important;
+		max-height: 138px !important;
 		overflow-y: auto;
 		/* 隐藏滚动条 */
 		scrollbar-width: none;
+		.button {
+			width: auto !important;
+		}
 		&::-webkit-scrollbar {
 			display: none;
 		}

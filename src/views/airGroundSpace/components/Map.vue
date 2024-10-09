@@ -11,7 +11,7 @@ import { onMounted, onUnmounted, computed, ref } from 'vue'
 import 'ol/ol.css'
 import MapUtility from '@/utils/MapUtility'
 import Bus from '@/utils/eventbus'
-import { timeList, pointLabels } from '../hooks/const'
+import { regionLabels, pointLabels } from '../hooks/const'
 import threadUtil from '@/utils/threadUtil'
 import { MapLayersStore } from '@/store/modules/MapLayers'
 import relativeUrl from '@/assets/imagesWater/relative.png'
@@ -49,6 +49,7 @@ async function initMap() {
 	await store.initShadeReverse()
 	// 外层半透明黑
 	await store.initShade()
+	// await MapUtility.instance().addShadePolyline('nanhai')
 	// 加载时间序列影像，并打开默认数据
 	Bus.$emit('loadTimeListImages')
 	await threadUtil.sleep(500)
@@ -56,10 +57,14 @@ async function initMap() {
 	// 隔0.5秒之后加载水质参数图层
 	store.initLayer()
 	await threadUtil.sleep(1000)
-	await MapUtility.instance().addQiandenghu()
-	await MapUtility.instance().addHuangdongjing()
+	// await MapUtility.instance().addQiandenghu()
+	// await MapUtility.instance().addHuangdongjing()
 	await MapUtility.instance().addRiverSection()
+	await MapUtility.instance().addScene('fuxi')
+	await MapUtility.instance().addScene('jianxing')
+	await MapUtility.instance().addScene('siyou')
 	MapUtility.instance().addLabels(pointLabels)
+	MapUtility.instance().addRegionLabels(regionLabels)
 	MapUtility.instance().MapControl?.on('pointermove', (e) => {
 		const hit = MapUtility.instance().MapControl?.hasFeatureAtPixel(e.pixel, {
 			layerFilter: (layer) => {

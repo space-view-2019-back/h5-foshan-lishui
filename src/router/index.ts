@@ -1,5 +1,4 @@
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
-import { getToken } from '@/utils/auth/index'
 
 const routes: Array<RouteRecordRaw> = [
 	{
@@ -11,6 +10,16 @@ const routes: Array<RouteRecordRaw> = [
 		path: '/login',
 		name: '登录',
 		component: () => import('@/views/login/index.vue'),
+	},
+	{
+		path: '/home',
+		name: '首页',
+		component: () => import('@/views/home/index.vue'),
+	},
+	{
+		path: '/monitor',
+		name: '监测',
+		component: () => import('@/views/monitor/index.vue'),
 	},
 	{
 		path: '/:W+',

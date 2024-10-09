@@ -24,6 +24,7 @@ import { gcj02towgs84 } from './Gc02toWGS84'
 import gcj02Mecator from '@/utils/gcj02Proj'
 import { Coordinate } from 'ol/coordinate'
 import { getRiverSections } from '@/api/atmosphere/station'
+import BaseLayer from 'ol/layer/Base'
 
 // https://v0.yiketianqi.com/free/day?appid=86866854&appsecret=LVfB3XTg&cityid=CN101043300
 const storeCommon = commonStore()
@@ -105,6 +106,7 @@ export default class MapUtility {
 	private markerBuoLayer: VectorLayer<VectorSource> | undefined
 	private markerHeyongLayer: VectorLayer<VectorSource> | undefined
 	public airClickFunc: any
+	private jsonLayers: any = {}
 
 	private Dispose() {
 		if (this.MapControl) {
@@ -188,6 +190,40 @@ export default class MapUtility {
 		// 	layerName: 'bound',
 		// 	index: 0,
 		// })
+	}
+
+	public async addShadePolyline(fileName: string) {
+		await Service.get({
+			url: `/${fileName}.json`,
+			baseURL: '',
+		}).then((json) => {
+			const features = new GeoJSON().readFeatures(json.data)
+
+			const vecLayer = new VectorLayer({
+				source: new VectorSource({
+					features,
+				}),
+				style: (f) => {
+					return new Style({
+						// fill: new Fill({
+						// 	color: 'rgb(0, 0, 0)',
+						// }),
+						stroke: new Stroke({
+							color: 'rgb(76, 82, 255)',
+						}),
+						text: new Text({
+							text: f.get('Name'),
+							fill: new Fill({
+								color: 'rgb(255, 255, 255, 0.7)',
+							}),
+							font: '14px 微软雅黑',
+						}),
+					})
+				},
+			})
+			vecLayer.set('name', fileName)
+			this.MapControl?.addLayer(vecLayer)
+		})
 	}
 
 	public async addRiverSection(pstyle?: StyleLike, circle?: boolean, layer?: any) {
@@ -503,6 +539,57 @@ export default class MapUtility {
 			return vecLayer
 		})
 	}
+	/**
+	 * 添加里水各场景
+	 */
+	public async addScene(geoJsonName) {
+		//行政区划
+		return await Service.get({
+			url: `${geoJsonName}.json`,
+			baseURL: '',
+		}).then((data) => {
+			const features = new GeoJSON().readFeatures(data.data)
+			const vecLayer = new VectorLayer({
+				source: new VectorSource({
+					features,
+				}),
+				style: (f) => {
+					return new Style({
+						fill: new Fill({
+							color: 'transparent',
+						}),
+						stroke: new Stroke({
+							color: 'rgba(255,0,0,0.6)',
+							width: 2,
+						}),
+						text: new Text({
+							text: f.get('name'),
+							fill: new Fill({
+								color: 'yellow',
+							}),
+							font: '16px 微软雅黑',
+						}),
+					})
+				},
+			})
+			MapUtility.instance().MapControl?.addLayer(vecLayer)
+			vecLayer.set('name', geoJsonName)
+			this.jsonLayers[geoJsonName] = vecLayer
+			return vecLayer
+		})
+	}
+
+	public zoomToJsonLayersByName(name: string) {
+		if (this.jsonLayers[name]) {
+			const extent = this.jsonLayers[name].getSource().getExtent()
+			this.MapControl!.getView().fit(extent, { duration: 1000, padding: [200, 100, 100, 100] })
+		} else {
+			setTimeout(() => {
+				this.zoomToJsonLayersByName(name)
+			}, 1000)
+		}
+	}
+
 	public async addSaroundRegion() {
 		//周边区划
 		return await Service.get({
@@ -748,6 +835,54 @@ export default class MapUtility {
 					overflow: true,
 				}),
 			})
+			const feature = new Feature(new Point([point.x, point.y]))
+			this.markerLayer!.getSource()?.addFeature(feature)
+			feature.setStyle(style)
+		})
+	}
+
+	public addRegionLabels(arr: Label[]) {
+		if (!this.markerLayer) {
+			this.markerLayer = new VectorLayer({
+				source: new VectorSource({
+					wrapX: false,
+				}),
+			})
+			this.markerLayer.set('name', 'markers')
+			// MapUtility.instance().MapControl?.addLayer(this.markerLayer)
+			// 插入到蒙版下面一层
+			this.MapControl?.getLayers().insertAt(
+				this.MapControl?.getLayers().getLength() - 1,
+				this.markerLayer
+			)
+		}
+		arr.forEach((point) => {
+			const style = new Style({
+				image: new CircleStyle({
+					radius: 6, // 圆的半径，单位是像素
+					fill: new Fill({
+						color: 'red', // 设置圆的填充颜色为红色
+					}),
+					stroke: new Stroke({
+						color: 'red', // 设置圆的边框颜色为红色
+						width: 1, // 圆边框的宽度
+					}),
+				}),
+				text: new Text({
+					text: point.name,
+					fill: new Fill({
+						color: 'white',
+					}),
+					font: '12px 微软雅黑',
+					offsetY: -20,
+					backgroundFill: new Fill({
+						color: 'rgb(71, 71, 71)',
+					}),
+					overflow: true,
+				}),
+			})
+
+			// 创建 feature 并应用样式
 			const feature = new Feature(new Point([point.x, point.y]))
 			this.markerLayer!.getSource()?.addFeature(feature)
 			feature.setStyle(style)

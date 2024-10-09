@@ -46,7 +46,7 @@ const RegionLayers: LayerNode[] = [
 	{
 		id: 2,
 		key: 'lishuizhen',
-		name: '里水镇',
+		name: '里水河流域',
 		layer: null,
 		active: true,
 	},
@@ -103,8 +103,10 @@ export const MapLayersStore = defineStore('mapLayer', {
 			await MapUtility.instance().addShadeByName(activeRegion!.key)
 		},
 		async initShadeReverse() {
-			const activeRegion = this.regionLayers.find((e) => e.active)
-			await MapUtility.instance().addShadeReverseByName(activeRegion!.key)
+			// const activeRegion = this.regionLayers.find((e) => e.active)
+			// await MapUtility.instance().addShadeReverseByName(activeRegion!.key)
+			await MapUtility.instance().addShadeReverseByName('lishuizhen')
+			await MapUtility.instance().addShadeReverseByName('siyou')
 		},
 		// 切换蒙版
 		async swithShadeLayer(node: LayerNode, isZoomTo = true) {

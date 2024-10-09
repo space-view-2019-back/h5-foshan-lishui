@@ -11,9 +11,9 @@ import '@/permission'
 /* 系统全局样式引入 */
 import '@/styles/index.scss'
 
-document.oncontextmenu = function (event) {
-	event.preventDefault()
-}
+// document.oncontextmenu = function (event) {
+// 	event.preventDefault()
+// }
 // The URL on your server where CesiumJS's static files are hosted.
 
 const app = createApp(App).use(router).use(VXETable)

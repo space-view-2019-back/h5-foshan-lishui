@@ -1,7 +1,8 @@
 <template>
 	<div class="login-container">
+		<div class="login-container__header">空天地信息网数据管理系统</div>
 		<div class="login-container__panel">
-			<div class="login-header">空天地智能监测技术赋能城市水体生态治理场景示范</div>
+			<div class="login-header">用户登录</div>
 			<div class="form-container">
 				<n-form size="small" ref="formRef" :label-width="80" :model="loginForm" :rules="rules">
 					<n-form-item path="mobile" label="用户名">
@@ -16,16 +17,15 @@
 							show-password-on="mousedown"
 							@keydown.enter="submit"
 						></n-input>
-						<!-- <n-button class="sms-button" @click="getVerificationCode" :disabled="isCodeSent">
-							<span v-if="isCodeSent">{{ count }}s后重新获取</span>
-							<span v-else>获取验证码</span>
-						</n-button> -->
 					</n-form-item>
 					<div class="bottom-btn">
-						<n-button type="info" round size="small" @click="submit"> 登录 </n-button>
+						<n-button type="info" round size="small" @click="submit"> 登 录 </n-button>
 					</div>
 				</n-form>
 			</div>
+		</div>
+		<div class="login-container__footer">
+			CopyRight@2024 佛山中国空间技术研究院创新中心 版权所有
 		</div>
 	</div>
 </template>
@@ -99,7 +99,7 @@ const submit = () => {
 				window.$message.success('登录成功')
 				const user = userStore()
 				user.setUser('K5eJEK4kaMXQl41qRJ0nCSABCkOpsHKKnKWxMyvdE2SWakDNdlFoR4XhWPIe9d8iTzfwhW')
-				router.push('/')
+				router.push('/home')
 			} else {
 				window.$message.error('用户名或密码错误')
 			}
@@ -110,42 +110,70 @@ const submit = () => {
 onMounted(() => {})
 </script>
 
-<style lang="scss" scoped>
+<style scoped lang="scss">
 .login-container {
 	width: 100vw;
 	height: 100vh;
 	background: url(@/assets/background/login_background.png) no-repeat;
 	background-size: cover;
-	.login-container__panel {
-		width: 500px;
-		height: 375px;
-		background: #fff;
-		border-radius: 10px;
-		box-shadow: 0 0 2px #ccc;
+	.login-container__header,
+	.login-container__footer {
+		display: inline-block;
+		padding: 4px 12px;
+		letter-spacing: 2px;
+		color: #fff;
+		font-size: 36px;
 		position: absolute;
-		left: 15%;
+		left: 50%;
+		transform: translateX(-50%);
+		margin-top: 5vh;
+		// background: rgba(0, 0, 0, 0.1); /* 半透明背景 */
+		border-radius: 15px;
+		text-shadow: 0px 0px 10px #000; /* 阴影 */
+		// backdrop-filter: blur(1px); /* 模糊效果 */
+		// -webkit-backdrop-filter: blur(1px); /* 兼容 Safari */
+	}
+	.login-container__footer {
+		font-family: '宋体';
+		letter-spacing: 0px;
+		font-size: 14px;
+		margin-top: 0;
+		bottom: 3vh;
+	}
+	.login-container__panel {
+		width: fit-content;
+		padding: 32px;
+		background: rgba(0, 0, 0, 0.3); /* 半透明背景 */
+		border-radius: 15px;
+		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); /* 阴影 */
+		backdrop-filter: blur(3px); /* 模糊效果 */
+		-webkit-backdrop-filter: blur(3px); /* 兼容 Safari */
+		position: absolute;
+		left: 12%;
 		top: 50%;
 		transform: translate(0%, -50%);
 		display: flex;
 		justify-content: center;
-		align-items: center;
+		// align-items: center;
 		flex-direction: column;
 		.login-header {
-			font-size: 18px;
+			font-size: 22px;
 			margin-bottom: 32px;
-			color: #4d4d4d;
-			font-family: 'Microsoft YaHei';
-			padding: 16px;
+			color: #fff;
+			font-family: '黑体';
+			font-weight: 600;
+			letter-spacing: 2px;
+			text-shadow: 0 2px 4px #000;
 		}
 		.form-container {
 			width: 360px;
-			height: 230px;
+			// height: 230px;
 			.n-form-item {
-				// height: 70px;
 				line-height: 16px !important;
 			}
 			:deep(.n-form-item-label) {
 				padding: 0;
+				color: #fff;
 				line-height: 16px;
 				height: 16px;
 				min-height: 16px;
@@ -153,8 +181,8 @@ onMounted(() => {})
 			.n-input {
 				height: 24px;
 				border-radius: 0;
-				background-color: #fff;
-				border: none !important;
+				background-color: transparent !important;
+				border: rgba(0, 0, 0, 0.6) !important;
 				border-bottom: 1px solid #ccc !important;
 				.n-input-wrapper {
 					border: none !important;
@@ -162,7 +190,8 @@ onMounted(() => {})
 				}
 			}
 			:deep(.n-input__input-el) {
-				color: #4d4d4d !important;
+				color: #fff !important;
+				background-color: transparent !important;
 			}
 			.n-input--focus {
 				background-color: transparent !important;
@@ -182,10 +211,23 @@ onMounted(() => {})
 			.sms-button {
 				margin-left: 6px;
 			}
+
 			.bottom-btn {
 				margin-top: 16px;
 				width: 100%;
-				text-align: right;
+				text-align: center;
+				:deep(.n-button) {
+					width: 180px;
+					border-radius: 8px;
+					border: none !important;
+					border-color: transparent !important;
+					background-color: #fff;
+					color: #6089d5;
+					&:hover {
+						background-color: #f2f2f2;
+						color: #397eff;
+					}
+				}
 			}
 		}
 	}
