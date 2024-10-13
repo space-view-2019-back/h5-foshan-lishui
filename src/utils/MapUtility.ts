@@ -543,6 +543,7 @@ export default class MapUtility {
 	 * 添加里水各场景
 	 */
 	public async addScene(geoJsonName) {
+		console.log(geoJsonName)
 		//行政区划
 		return await Service.get({
 			url: `${geoJsonName}.json`,
@@ -1046,7 +1047,7 @@ export default class MapUtility {
 		})
 		vecLayer.set('name', 'shade')
 		MapUtility.instance().MapControl?.addLayer(vecLayer)
-
+		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - 2, vecLayer)
 		// 判断是否需要缩放到图层
 		if (isZoomTo) {
 			const vectorSource = new VectorSource({

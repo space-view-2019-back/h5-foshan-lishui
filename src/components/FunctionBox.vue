@@ -2,7 +2,7 @@
 	<div class="function-box" :class="[props.align, props.type, props.size]">
 		<div class="title" v-if="props.title">{{ props.title }}</div>
 		<div class="content">
-			<slot> Slot </slot>
+			<slot></slot>
 		</div>
 	</div>
 </template>

@@ -32,34 +32,42 @@ export const timeList = [
 	{
 		label: '2020年11月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2020/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 	{
 		label: '2021年11月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2021/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 	{
 		label: '2022年9月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2022/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 	{
-		label: '2022年9月(四友)',
+		label: '2022年9月',
 		url: 'https://tiles.qxsjcloud.com/services/siyou202209/tiles/{z}/{x}/{y}.png',
+		region: 'siyou',
 	},
 	{
-		label: '2023年7月(四友)',
+		label: '2023年7月',
 		url: 'https://tiles.qxsjcloud.com/services/siyou202307/tiles/{z}/{x}/{y}.png',
+		region: 'siyou',
 	},
 	{
 		label: '2023年7月', //里水镇
 		url: 'https://tiles.qxsjcloud.com/services/lishuizhen2023/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 	{
 		label: '2024年2月', //里水镇
 		url: ' https://tiles.qxsjcloud.com/services/lishuizhen2024/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 	{
 		label: '2024年6月', //里水镇
 		url: ' http://192.168.0.80:8080/services/lishuizhen202416-24-43/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
 	},
 ]
 

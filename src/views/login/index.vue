@@ -99,7 +99,7 @@ const submit = () => {
 				window.$message.success('登录成功')
 				const user = userStore()
 				user.setUser('K5eJEK4kaMXQl41qRJ0nCSABCkOpsHKKnKWxMyvdE2SWakDNdlFoR4XhWPIe9d8iTzfwhW')
-				router.push('/home')
+				router.push('/')
 			} else {
 				window.$message.error('用户名或密码错误')
 			}

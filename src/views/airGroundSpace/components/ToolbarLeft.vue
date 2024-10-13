@@ -18,7 +18,7 @@
 					:active="currentMonitorTime === node.value"
 					:key="node.value"
 					@click="changeMonitorDate(node.value)"
-					>{{ node.label.slice(2) }}</Button
+					>{{ node.label.slice(2, -3) }}</Button
 				>
 			</FunctionBox>
 		</div>
@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import Button from '@/components/Button.vue'
 import FunctionBox from '@/components/FunctionBox.vue'
 import { MapLayersStore } from '@/store/modules/MapLayers'
@@ -64,23 +64,23 @@ const store = MapLayersStore()
 const swipe = swipeStroe()
 const regionLayers = computed(() => store.regionLayers)
 
+const currentRegion = computed(() => store.regionLayers.find((e) => e.active)?.key)
+
 // 水质可选列表
 const waterLayerOptions = computed(() => {
-	const currentRegion = store.regionLayers.find((e) => e.active)?.key
-	const options = Object.keys(store.waterLayersMap)
-		.map((item) => {
-			return { label: formatDate(item), value: item }
-		})
-		.filter((e) => {
-			if (currentRegion === 'lishuizhen') {
-				return e.label.includes('ls')
-			} else if (currentRegion === 'siyou') {
-				return e.label.includes('sy')
-			}
-		})
+	const options = Object.keys(store.waterLayersMap).map((item) => {
+		return { label: formatDate(item), value: item }
+	})
+	const tempOptions = options.filter((e) => {
+		if (currentRegion.value === 'lishuizhen') {
+			return e.label.includes('ls')
+		} else if (currentRegion.value === 'siyou') {
+			return e.label.includes('sy')
+		}
+	})
 	// 排序
-	options.sort((a, b) => b.value.localeCompare(a.value))
-	return options
+	tempOptions.sort((a, b) => b.value.localeCompare(a.value))
+	return tempOptions
 })
 // 监测时间
 const currentMonitorTime = computed(() => store.defaultWaterTime)
@@ -110,22 +110,38 @@ function formatDate(date: string) {
 }
 
 const swithShadeLayer = (node: LayerNode) => {
-	// 如果点击的是里水镇，跳转到2023年12月25日
-	if (!node.active && node.name === '里水河流域') {
-		store.swithShadeLayer(node)
-	} else if (!node.active) {
+	if (swipe.show) {
+		window.$message.warning('请先关闭拉帘对比')
+		return
+	}
+	if (!node.active) {
 		store.swithShadeLayer(node)
 	}
-	// 切换蒙版
+	// 切换监测图层
+	if (waterLayerOptions.value.length) {
+		store.changeWaterTime(waterLayerOptions.value[0].value)
+		// 切换影像图层
+		changeDate(options.value[0].value)
+	}
 }
+
+onMounted(() => {
+	const findRegion = regionLayers.value.find((e) => e.active)
+	if (findRegion) {
+		setTimeout(() => {
+			swithShadeLayer(findRegion)
+		}, 1000)
+	}
+})
 
 const options = computed(() => {
 	const tempOptions = timeList.map((e) => ({
 		label: e.label,
 		value: e.label,
+		isRegion: currentRegion.value === e.region,
 	}))
-	tempOptions.sort((a, b) => b.value.localeCompare(a.value))
-	return tempOptions
+	const filterOptions = tempOptions.filter((e) => e.isRegion)
+	return filterOptions
 })
 const currentTime = ref('')
 const changeDate = (value: string) => {
@@ -142,7 +158,10 @@ type LabelLayerMaps = {
 }
 const labelLayerMaps: LabelLayerMaps = {}
 const loadImages = () => {
+	const findActiveRegionKey = regionLayers.value.find((e) => e.active).key
+
 	for (let i = 0; i < timeList.length; i++) {
+		if (timeList[i].region !== findActiveRegionKey) continue
 		// 所有图层放到shade下面
 		if (!labelLayerMaps[timeList[i].url]) {
 			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 1)
@@ -161,9 +180,9 @@ const loadImages = () => {
 		}
 		if (currentTime.value === timeList[i].label) {
 			labelLayerMaps[timeList[i].url].setVisible(true)
-		} else if (!currentTime.value && i === timeList.length - 1) {
-			labelLayerMaps[timeList[i].url].setVisible(true)
-			currentTime.value = timeList[i].label
+			// } else if (!currentTime.value && i === timeList.length - 1) {
+			// 	labelLayerMaps[timeList[i].url].setVisible(true)
+			// 	currentTime.value = timeList[i].label
 		} else {
 			labelLayerMaps[timeList[i].url].setVisible(false)
 		}
@@ -195,7 +214,12 @@ const changeCheckBox = (item) => {
 }
 
 onMounted(() => {
-	eventbus.$on('loadTimeListImages', loadImages)
+	eventbus.$on('loadTimeListImages', () => {
+		loadImages()
+		if (options.value.length > 0) {
+			changeDate(options.value[0].value)
+		}
+	})
 })
 
 onBeforeUnmount(() => {

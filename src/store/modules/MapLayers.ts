@@ -57,6 +57,13 @@ const RegionLayers: LayerNode[] = [
 		layer: null,
 		active: false,
 	},
+	{
+		id: 3,
+		key: 'yueyahu',
+		name: '环职院月牙湖',
+		layer: null,
+		active: false,
+	},
 ]
 
 const LegendOptions: ActiveNode[] = [
@@ -76,7 +83,7 @@ export const MapLayersStore = defineStore('mapLayer', {
 		return {
 			pointLayers: PointLayers, // 浮标数据
 			waterLayersMap: waterLayersMap,
-			defaultWaterTime: '20230725',
+			defaultWaterTime: '20230725_ls',
 			defaultWaterIndex: 'NH3',
 			regionLayers: RegionLayers, // 蒙版
 			legendOptions: LegendOptions,

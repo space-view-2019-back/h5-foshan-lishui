@@ -49,10 +49,17 @@ const store = swipeStroe()
 const storeRef = storeToRefs(store)
 
 const getLeftOption = computed(() => {
-	return storeRef.options.value.filter((item) => item.value !== storeRef.rightVaue.value)
+	const tempOptions = storeRef.options.value.filter(
+		(item) => item.value !== storeRef.rightVaue.value
+	)
+	console.log(tempOptions)
+	return tempOptions
 })
 const getRightOption = computed(() => {
-	return storeRef.options.value.filter((item) => item.value !== storeRef.leftValue.value)
+	const tempOptions = storeRef.options.value.filter(
+		(item) => item.value !== storeRef.leftValue.value
+	)
+	return tempOptions
 })
 
 function handleUpdateValue(value: string, option: swipeOptionNode, right: boolean) {

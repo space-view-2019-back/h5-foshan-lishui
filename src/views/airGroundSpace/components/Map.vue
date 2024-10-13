@@ -63,6 +63,8 @@ async function initMap() {
 	await MapUtility.instance().addScene('fuxi')
 	await MapUtility.instance().addScene('jianxing')
 	await MapUtility.instance().addScene('siyou')
+	await MapUtility.instance().addScene('yueyalake')
+
 	// MapUtility.instance().addLabels(pointLabels)
 	// MapUtility.instance().addRegionLabels(regionLabels)
 	MapUtility.instance().MapControl?.on('pointermove', (e) => {
