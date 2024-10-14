@@ -1,4 +1,9 @@
 <template>
+	<div class="home-btn">
+		<n-button text @click="goHome">
+			<n-icon color="#fff" size="24px"><Home /></n-icon>
+		</n-button>
+	</div>
 	<div class="header">
 		<span>
 			{{ props.title }}
@@ -41,8 +46,9 @@ import { getCurveChartApi } from '@/api/atmosphere/chart'
 import EvenBus from '@/utils/eventbus'
 import { userStore } from '@/store/modules/user'
 import { asyncData } from '@/store/modules/asyncData'
-import { logout } from '@/api/user/index'
-import { NTooltip, NButton } from 'naive-ui'
+import { Home } from '@vicons/ionicons5'
+import { NTooltip, NButton, NIcon } from 'naive-ui'
+import router from '@/router'
 
 type PropsType = {
 	index: string
@@ -65,6 +71,10 @@ const user = userStore()
 const asData = asyncData()
 
 let timing: string
+
+const goHome = () => {
+	router.push('/')
+}
 
 const getLastPramNumber = async () => {
 	try {
@@ -160,6 +170,12 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.home-btn {
+	position: absolute;
+	left: 36px;
+	top: 28px;
+	z-index: 1;
+}
 .header {
 	display: flex;
 	position: absolute;
@@ -192,7 +208,7 @@ onUnmounted(() => {
 	position: fixed;
 	display: flex;
 	align-items: center;
-	top: 30px;
+	top: 0;
 	right: 30px;
 	width: 550px;
 	height: 30px;
@@ -252,8 +268,8 @@ onUnmounted(() => {
 		align-items: center;
 		z-index: 1;
 
-		top: 30px;
-		right: 30px;
+		top: 28px;
+		right: 36px;
 		.user-name {
 			font-size: 18px;
 			margin-right: 10px;

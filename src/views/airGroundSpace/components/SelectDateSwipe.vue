@@ -30,6 +30,8 @@ import { NSelect } from 'naive-ui'
 import { toRaw, onUnmounted, computed } from 'vue'
 import Bus from '@/utils/eventbus'
 import { swipeStroe } from '@/store/modules/swipeOption'
+import { MapLayersStore } from '@/store/modules/MapLayers'
+
 import MapUtility from '@/utils/MapUtility'
 import { storeToRefs } from 'pinia'
 import 'ol-ext/dist/ol-ext.min.css'
@@ -46,6 +48,7 @@ const props = defineProps({
 const emits = defineEmits(['update:isSwipe'])
 
 const store = swipeStroe()
+const mapLayerStore = MapLayersStore()
 const storeRef = storeToRefs(store)
 
 const getLeftOption = computed(() => {
@@ -157,12 +160,12 @@ function selectHistory(label: string) {
 Bus.$on('selectHistory', selectHistory)
 Bus.$on('swipe', addToSwipe)
 Bus.$on('removeSwipe', removeSwipe)
-Bus.$on('loadSelect', loadSelect)
+// Bus.$on('loadSelect', loadSelect)
 onUnmounted(() => {
 	Bus.$off('selectHistory')
 	Bus.$off('swipe')
 	Bus.$off('removeSwipe')
-	Bus.$off('loadSelect')
+	// Bus.$off('loadSelect')
 	Bus.$off('setPVCeilingStrokeWidth')
 })
 </script>

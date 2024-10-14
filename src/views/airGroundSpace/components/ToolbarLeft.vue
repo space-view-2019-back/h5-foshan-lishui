@@ -59,6 +59,7 @@ import { timeList } from '../hooks/const'
 import MapUtility from '@/utils/MapUtility'
 import SystemCheckBox from '@/components/SystemCheckBox.vue'
 import { swipeStroe } from '@/store/modules/swipeOption'
+import Layer from 'ol/layer/Layer'
 
 const store = MapLayersStore()
 const swipe = swipeStroe()
@@ -154,38 +155,35 @@ const changeDate = (value: string) => {
 }
 
 type LabelLayerMaps = {
-	[key: string]: layer
+	[key: string]: Layer
 }
 const labelLayerMaps: LabelLayerMaps = {}
 const loadImages = () => {
 	const findActiveRegionKey = regionLayers.value.find((e) => e.active).key
-
+	swipe.options = []
 	for (let i = 0; i < timeList.length; i++) {
 		if (timeList[i].region !== findActiveRegionKey) continue
 		// 所有图层放到shade下面
 		if (!labelLayerMaps[timeList[i].url]) {
 			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 1)
 			labelLayerMaps[timeList[i].url].set('name', timeList[i].label)
-
-			// 把数据存到拉帘对比的数组里, 并设置左右数据项
-			if (timeList.length > 1) {
-				swipe.options.push({
-					label: timeList[i].label,
-					value: timeList[i].label,
-					layer: labelLayerMaps[timeList[i].url],
-				})
-				swipe.setLeftValue(timeList[timeList.length - 2].label)
-				swipe.setRightValue(timeList[timeList.length - 1].label)
-			}
 		}
 		if (currentTime.value === timeList[i].label) {
 			labelLayerMaps[timeList[i].url].setVisible(true)
-			// } else if (!currentTime.value && i === timeList.length - 1) {
-			// 	labelLayerMaps[timeList[i].url].setVisible(true)
-			// 	currentTime.value = timeList[i].label
 		} else {
 			labelLayerMaps[timeList[i].url].setVisible(false)
 		}
+		// 把数据存到拉帘对比的数组里, 并设置左右数据项
+		swipe.options.push({
+			label: timeList[i].label,
+			value: timeList[i].label,
+			layer: labelLayerMaps[timeList[i].url],
+		})
+	}
+
+	if (swipe.options.length > 1) {
+		swipe.setLeftValue(swipe.options[swipe.options.length - 2].label)
+		swipe.setRightValue(swipe.options[swipe.options.length - 1].label)
 	}
 }
 
@@ -199,17 +197,18 @@ const checkBoxList = ref([
 	},
 ])
 const changeCheckBox = (item) => {
-	if (timeList.length <= 1) {
+	if (options.value.length <= 1) {
 		window.$message.warning('拉帘对比要求至少两期影像数据')
 		return
 	}
 	item.value = !item.value
 	swipe.setShow(item.value)
+	loadImages()
+
 	if (item.value) {
 		eventbus.$emit('swipe')
 	} else {
 		eventbus.$emit('removeSwipe')
-		loadImages()
 	}
 }
 
