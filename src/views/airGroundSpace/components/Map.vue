@@ -38,32 +38,31 @@ const legendUrl = computed(() => {
  * 顺序（从底往上）：底图-各日期影像图-river-水质参数-湖泊矢量-markers-shade
  */
 async function initMap() {
-	await MapUtility.instance().InitMap('map')
-	// MapUtility.instance()
-	// 	.MapControl?.getView()
-	// 	.on('change:resolution', () => {
-	// 		const zoom = MapUtility.instance().MapControl?.getView().getZoom()
-	// 		console.log('当前缩放级别:', zoom)
-	// 	})
-	// 里边全黑
-	// await store.initShadeReverse()
-	// 外层半透明黑
-	await store.initShade()
-	// await MapUtility.instance().addShadePolyline('nanhai')
-	// 加载时间序列影像，并打开默认数据
-	Bus.$emit('loadTimeListImages')
+	await MapUtility.instance().InitMap('map') // bing底图
+	Bus.$emit('loadTimeListImages') // 影像底图
 	await threadUtil.sleep(500)
-	await MapUtility.instance().addLishuizhenRevier()
 	// 隔0.5秒之后加载水质参数图层
 	store.initLayer()
-	await threadUtil.sleep(1000)
-	// await MapUtility.instance().addQiandenghu()
-	// await MapUtility.instance().addHuangdongjing()
+	// 河流
+	await MapUtility.instance().addLishuizhenRevier()
+	// 这个是什么？
 	await MapUtility.instance().addRiverSection()
 	await MapUtility.instance().addScene('fuxi')
 	await MapUtility.instance().addScene('jianxing')
-	await MapUtility.instance().addScene('siyou')
+	await MapUtility.instance().addScene('siyouLake')
 	await MapUtility.instance().addScene('yueyalake')
+	// 点-浮标
+	initBuoy()
+	// 最后加遮罩
+	await store.initShade()
+	// await MapUtility.instance().addShadePolyline('nanhai')
+	// 加载时间序列影像，并打开默认数据
+
+	console.log(MapUtility.instance().MapControl.getLayers())
+	// 9
+
+	// await MapUtility.instance().addQiandenghu()
+	// await MapUtility.instance().addHuangdongjing()
 
 	// MapUtility.instance().addLabels(pointLabels)
 	// MapUtility.instance().addRegionLabels(regionLabels)
@@ -87,7 +86,6 @@ async function initMap() {
 			Bus.$emit('showWaterMonitoringModal', features![0].get('id'))
 		}
 	})
-	initBuoy()
 	// console.log(MapUtility.instance().MapControl?.getLayers())
 }
 
@@ -154,10 +152,10 @@ const initBuoy = () => {
 		},
 	})
 	buoyLayer.set('name', 'buoy')
-	MapUtility.instance()
-		.MapControl?.getLayers()
-		.insertAt(MapUtility.instance().MapControl!.getLayers().getLength() - 1, buoyLayer)
-	// MapUtility.instance().MapControl?.addLayer(buoyLayer)
+	// MapUtility.instance()
+	// 	.MapControl?.getLayers()
+	// 	.insertAt(MapUtility.instance().MapControl!.getLayers().getLength() - 2, buoyLayer)
+	MapUtility.instance().MapControl?.addLayer(buoyLayer)
 	MapUtility.instance().MapControl?.on('singleclick', (e) => {
 		var features = MapUtility.instance().MapControl?.getFeaturesAtPixel(e.pixel, {
 			hitTolerance: 1,

@@ -226,33 +226,31 @@ export default class MapUtility {
 		})
 	}
 
-	public async addRiverSection(pstyle?: StyleLike, circle?: boolean, layer?: any) {
-		const style = pstyle
-			? pstyle
-			: (f) => {
-					return new Style({
-						image: new Icon({
-							src: sectionIcon,
-						}),
-						text: new Text({
-							text: f.get('name'),
-							fill: new Fill({
-								color: 'white',
-							}),
-							font: '12px 微软雅黑',
-							offsetY: 25,
-							backgroundFill: new Fill({
-								color: 'rgba(59, 56, 79,0.8)',
-							}),
-							textAlign: 'center',
-							textBaseline: 'middle',
-						}),
-					})
-			  }
-		const autoFeatures = await getRiverSections(4)
-		if (circle) {
-			layer.layer = this.generateCircle(autoFeatures)
+	public async addRiverSection() {
+		const style = (f) => {
+			return new Style({
+				image: new Icon({
+					src: sectionIcon,
+				}),
+				text: new Text({
+					text: f.get('name'),
+					fill: new Fill({
+						color: 'white',
+					}),
+					font: '12px 微软雅黑',
+					offsetY: 25,
+					backgroundFill: new Fill({
+						color: 'rgba(59, 56, 79,0.8)',
+					}),
+					textAlign: 'center',
+					textBaseline: 'middle',
+				}),
+			})
 		}
+		const autoFeatures = await getRiverSections(4)
+		// if (circle) {
+		// 	layer.layer = this.generateCircle(autoFeatures)
+		// }
 		const l2 = new VectorLayer({
 			source: new VectorSource({
 				features: autoFeatures,
@@ -261,6 +259,7 @@ export default class MapUtility {
 		})
 		l2.set('name', 'section')
 		this.MapControl?.addLayer(l2)
+		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - index, l2)
 		this.waterStationFeatures = autoFeatures
 		return l2
 	}
@@ -291,10 +290,15 @@ export default class MapUtility {
 			extent: option.extent,
 		})
 		// const index = option.layerType == 0 ? 5 : 2
-		this.MapControl?.getLayers().insertAt(
-			this.MapControl?.getLayers().getLength() - option.index!,
-			wmsLayer
-		)
+		if (!option.index || option.index < 1) {
+			this.MapControl?.addLayer(wmsLayer)
+		} else {
+			this.MapControl?.getLayers().insertAt(
+				this.MapControl?.getLayers().getLength() - option.index!,
+				wmsLayer
+			)
+		}
+
 		// this.MapControl?.addLayer(wmsLayer)
 		return wmsLayer
 	}
@@ -574,6 +578,7 @@ export default class MapUtility {
 				},
 			})
 			MapUtility.instance().MapControl?.addLayer(vecLayer)
+			// this.MapControl?.getLayers().insertAt(index, vecLayer)
 			vecLayer.set('name', geoJsonName)
 			this.jsonLayers[geoJsonName] = vecLayer
 			return vecLayer
@@ -784,7 +789,7 @@ export default class MapUtility {
 				}),
 				style: new Style({
 					fill: new Fill({
-						color: 'rgba(68,141,242,0.3)',
+						color: 'rgba(68,141,242,0.1)',
 					}),
 					stroke: new Stroke({
 						color: 'rgba(68,141,242,0.5)',
@@ -793,12 +798,12 @@ export default class MapUtility {
 				}),
 			})
 			vectorLayer.set('name', 'river')
-			// MapUtility.instance().MapControl?.addLayer(vectorLayer)
+			MapUtility.instance().MapControl?.addLayer(vectorLayer)
 			// 插入到蒙版下面一层
-			this.MapControl?.getLayers().insertAt(
-				this.MapControl?.getLayers().getLength() - 1,
-				vectorLayer
-			)
+			// this.MapControl?.getLayers().insertAt(
+			// 	this.MapControl?.getLayers().getLength() - 7,
+			// 	vectorLayer
+			// )
 		})
 	}
 

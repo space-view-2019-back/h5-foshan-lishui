@@ -162,23 +162,25 @@ const loadImages = () => {
 	const findActiveRegionKey = regionLayers.value.find((e) => e.active).key
 	swipe.options = []
 	for (let i = 0; i < timeList.length; i++) {
-		if (timeList[i].region !== findActiveRegionKey) continue
-		// 所有图层放到shade下面
 		if (!labelLayerMaps[timeList[i].url]) {
-			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 1)
+			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 0)
 			labelLayerMaps[timeList[i].url].set('name', timeList[i].label)
 		}
-		if (currentTime.value === timeList[i].label) {
+
+		if (currentTime.value === timeList[i].label && timeList[i].region === findActiveRegionKey) {
 			labelLayerMaps[timeList[i].url].setVisible(true)
 		} else {
 			labelLayerMaps[timeList[i].url].setVisible(false)
 		}
-		// 把数据存到拉帘对比的数组里, 并设置左右数据项
-		swipe.options.push({
-			label: timeList[i].label,
-			value: timeList[i].label,
-			layer: labelLayerMaps[timeList[i].url],
-		})
+
+		if (timeList[i].region === findActiveRegionKey) {
+			// 把数据存到拉帘对比的数组里, 并设置左右数据项
+			swipe.options.push({
+				label: timeList[i].label,
+				value: timeList[i].label,
+				layer: labelLayerMaps[timeList[i].url],
+			})
+		}
 	}
 
 	if (swipe.options.length > 1) {

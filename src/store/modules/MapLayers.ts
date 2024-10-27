@@ -83,7 +83,7 @@ export const MapLayersStore = defineStore('mapLayer', {
 		return {
 			pointLayers: PointLayers, // 浮标数据
 			waterLayersMap: waterLayersMap,
-			defaultWaterTime: '20230725_ls',
+			defaultWaterTime: '20230715_sy',
 			defaultWaterIndex: 'NH3',
 			regionLayers: RegionLayers, // 蒙版
 			legendOptions: LegendOptions,
@@ -97,7 +97,7 @@ export const MapLayersStore = defineStore('mapLayer', {
 					e.layer = MapUtility.instance().addWmsLayer({
 						host: e.url as string,
 						layerName: e.layerName!,
-						index: 1,
+						index: 0,
 					})
 					e.layer.set('name', 'waterLayers')
 					if (e.key === this.defaultWaterIndex && time === this.defaultWaterTime) {
