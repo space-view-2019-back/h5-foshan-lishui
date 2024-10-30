@@ -50,7 +50,7 @@ import { NButton, NIcon } from 'naive-ui'
 import nanhaiUrl from '@/assets/background/nanhai.png'
 import lishui from '@/assets/nanhai/lishui.png'
 import siyou from '@/assets/nanhai/siyou.png'
-import yueya from '@/assets/nanhai/yueya.png'
+import yueyaUrl from '@/assets/nanhai/yueya.png'
 import router from '@/router'
 import Overview from './components/overview.vue'
 import CommonHeader from '@/components/CommonHeader.vue'
@@ -119,7 +119,7 @@ const regions = [
 	{
 		name: '环职院月牙湖',
 		key: 'yueyahu',
-		url: yueya,
+		url: yueyaUrl,
 	},
 ]
 </script>

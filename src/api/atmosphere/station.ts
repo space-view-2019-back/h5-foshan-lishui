@@ -37,7 +37,11 @@ export async function getRiverSections(type: number) {
 	}).then((res) => {
 		const records = res.data.info.records
 		for (let i = 0; i < records.length; i++) {
-			const feature = new Feature(new Point([records[i].longitude, records[i].latitude]))
+			const longitude = 113.1205
+			const latitude = 23.21215
+			const feature = new Feature(
+				new Point([longitude || records[i].longitude, latitude || records[i].latitude])
+			)
 			feature.set('id', records[i].id)
 			feature.set('name', records[i].name)
 			feature.set('code', records[i].code)

@@ -66,6 +66,17 @@ export const timeList = [
 		url: 'http://183.238.194.83:7080/services/siyou_202209/tiles/{z}/{x}/{y}.png',
 		region: 'siyou',
 	},
+	// 月牙湖
+	{
+		label: '2023年07月',
+		url: 'http://183.238.194.83:7080/services/yueya_202307/tiles/{z}/{x}/{y}.png',
+		region: 'yueyahu',
+	},
+	{
+		label: '2022年09月',
+		url: 'http://183.238.194.83:7080/services/yueya_202209/tiles/{z}/{x}/{y}.png',
+		region: 'yueyahu',
+	},
 ]
 
 const names = [
@@ -113,6 +124,24 @@ export const waterLayersMap: Record<string, LayerNode[]> = {
 		key: item.key,
 		name: item.label,
 		layerName: `foshan:lishui_GF2_20230725_${item.key}`,
+		active: false,
+		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
+		region: 'lishuizhen',
+	})),
+	'20240212_ls': names.map((item, index) => ({
+		id: index,
+		key: item.key,
+		name: item.label,
+		layerName: `foshan:liushui_GF2_20240212_${item.key}`,
+		active: false,
+		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
+		region: 'lishuizhen',
+	})),
+	'20240805_ls': names.map((item, index) => ({
+		id: index,
+		key: item.key,
+		name: item.label,
+		layerName: `foshan:lishui_GF6_20240805_${item.key}`,
 		active: false,
 		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
 		region: 'lishuizhen',

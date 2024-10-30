@@ -178,9 +178,13 @@ const showCheckBox = async (node: LayerNode) => {
 	if (node.key === 'buoyData') {
 		// await changebuoyLayer(node)
 	} else if (node.key === 'monitor') {
+		// 河涌监测站
 		await changeMonitorLayer(node)
 	} else if (node.key === 'ps_hb1') {
 		await changeDeformationLayer(node)
+	} else if (node.key === 'pingzhou') {
+		node.active = !node.active
+		node.layer.setVisible(node.active)
 	}
 }
 
@@ -393,7 +397,7 @@ onUnmounted(() => {
 }
 .region {
 	width: 100%;
-	height: 46px;
+	height: 76px;
 	padding-top: 5px;
 	font-size: 12px;
 	.switch {

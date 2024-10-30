@@ -3,6 +3,7 @@ import MapUtility from '@/utils/MapUtility'
 import { timeStore } from './time'
 import CommonUtil from '@/utils/common'
 import { waterLayersMap } from '@/views/airGroundSpace/hooks/const'
+import { Layer } from 'ol/layer'
 
 interface Layers {
 	pointLayers: LayerNode[]
@@ -29,6 +30,14 @@ const PointLayers: LayerNode[] = [
 		name: '河涌监测站',
 		active: false,
 		disabled: false,
+	},
+	{
+		id: 2,
+		key: 'pingzhou',
+		name: '国控断面站',
+		active: false,
+		disabled: false,
+		layer: null,
 	},
 	// {
 	// 	id: 3,
@@ -182,6 +191,13 @@ export const MapLayersStore = defineStore('mapLayer', {
 			const date = CommonUtil.ZeroDecimal(clockStore.currentDateTime.getUTCDate())
 			const hour = CommonUtil.ZeroDecimal(clockStore.currentDateTime.getUTCHours())
 			return year + month + date + 'T' + hour
+		},
+		setPingzhouLayer(layer: Layer) {
+			this.pointLayers.find((e) => {
+				if (e.key === 'pingzhou') {
+					e.layer = layer
+				}
+			})
 		},
 	},
 })

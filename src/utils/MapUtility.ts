@@ -261,6 +261,7 @@ export default class MapUtility {
 		this.MapControl?.addLayer(l2)
 		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - index, l2)
 		this.waterStationFeatures = autoFeatures
+		l2.setVisible(false)
 		return l2
 	}
 	/**
@@ -779,7 +780,7 @@ export default class MapUtility {
 	}
 	public async addLishuizhenRevier() {
 		await Service.get({
-			url: '/lishui_river.json',
+			url: '/lishui_river2.json',
 			baseURL: '',
 		}).then((json) => {
 			const features = new GeoJSON().readFeatures(json.data)

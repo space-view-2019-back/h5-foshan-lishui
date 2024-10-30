@@ -121,6 +121,8 @@ const swithShadeLayer = (node: LayerNode) => {
 	// 切换监测图层
 	if (waterLayerOptions.value.length) {
 		store.changeWaterTime(waterLayerOptions.value[0].value)
+	}
+	if (options.value.length) {
 		// 切换影像图层
 		changeDate(options.value[0].value)
 	}

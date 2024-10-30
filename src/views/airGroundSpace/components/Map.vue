@@ -45,22 +45,21 @@ async function initMap() {
 	store.initLayer()
 	// 河流
 	await MapUtility.instance().addLishuizhenRevier()
-	// 这个是什么？
-	await MapUtility.instance().addRiverSection()
-	await MapUtility.instance().addScene('fuxi')
-	await MapUtility.instance().addScene('jianxing')
+	// 平洲，由国控地面站决定是否显示
+	const pingzhouLayer = await MapUtility.instance().addRiverSection()
+	store.setPingzhouLayer(pingzhouLayer)
+	// await MapUtility.instance().addScene('fuxi')
+	// await MapUtility.instance().addScene('jianxing')
 	await MapUtility.instance().addScene('siyouLake')
 	await MapUtility.instance().addScene('yueyalake')
 	// 点-浮标
-	initBuoy()
+	// initBuoy()
 	// 最后加遮罩
 	await store.initShade()
 	// await MapUtility.instance().addShadePolyline('nanhai')
 	// 加载时间序列影像，并打开默认数据
 
 	console.log(MapUtility.instance().MapControl.getLayers())
-	// 9
-
 	// await MapUtility.instance().addQiandenghu()
 	// await MapUtility.instance().addHuangdongjing()
 
@@ -189,6 +188,13 @@ const updateBuoyLocation = (buoyList: Buoy[]) => {
 }
 
 onMounted(initMap)
+setTimeout(() => {
+	// 获取openlayers地图当前的中心点和缩放级别
+	const center = MapUtility.instance().MapControl?.getView().getCenter()
+	const zoom = MapUtility.instance().MapControl?.getView().getZoom()
+	console.log('地图中心点：', center)
+	console.log('地图缩放级别：', zoom)
+}, 3000)
 onUnmounted(() => {})
 </script>
 
