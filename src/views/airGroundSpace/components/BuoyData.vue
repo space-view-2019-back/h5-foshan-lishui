@@ -15,11 +15,17 @@
 				class="BuoyIndexTable"
 			>
 				<vxe-column :width="50" title="序号" type="seq"></vxe-column>
-				<vxe-column :width="160" title="监测时间" field="locationTimestamp"></vxe-column>
+				<vxe-column :width="80" title="浮标编号" field="buoyId"></vxe-column>
+				<vxe-column :width="150" title="监测时间" field="monitorTime"></vxe-column>
 				<vxe-column :width="100" title="经度" field="longitude"></vxe-column>
 				<vxe-column :width="100" title="纬度" field="latitude"></vxe-column>
+				<vxe-column :width="80" title="温度" field="temperature"></vxe-column>
+				<vxe-column :width="90" title="溶解氧" field="dissolvedOxygen"></vxe-column>
+				<vxe-column :width="90" title="酸碱度" field="ph"></vxe-column>
+				<vxe-column :width="80" title="浊度" field="turbidity"></vxe-column>
+				<vxe-column :width="80" title="氨氮" field="ammoniaNitrogen"></vxe-column>
 
-				<vxe-column :minWidth="80" field="internalHumidity">
+				<vxe-column :minWidth="80" field="cod">
 					<template #header>
 						<div style="line-height: 20px">
 							<div>COD</div>
@@ -27,55 +33,8 @@
 						</div>
 					</template>
 				</vxe-column>
-				<vxe-column :minWidth="80" field="surfaceWaterTemperature">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>水温</div>
-							<div>°C</div>
-						</div>
-					</template>
-				</vxe-column>
-				<vxe-column :minWidth="80" field="atmosphericTemperature">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>大气温度</div>
-							<div>°C</div>
-						</div>
-					</template>
-				</vxe-column>
-
-				<vxe-column :minWidth="80" field="atmosphericHumidity">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>大气湿度</div>
-							<div>%</div>
-						</div>
-					</template>
-				</vxe-column>
-				<vxe-column :minWidth="80" field="atmosphericPressure">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>大气压力</div>
-							<div>MPa</div>
-						</div>
-					</template>
-				</vxe-column>
-				<vxe-column :minWidth="80" field="windSpeed">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>风速</div>
-							<div>m/s</div>
-						</div>
-					</template>
-				</vxe-column>
-				<vxe-column :minWidth="80" field="windDirection">
-					<template #header>
-						<div style="line-height: 20px">
-							<div>风向</div>
-							<div>°</div>
-						</div>
-					</template>
-				</vxe-column>
+				<vxe-column :width="100" title="叶绿素a" field="chlorophyll"></vxe-column>
+				<vxe-column :width="100" title="cod内置浊度" field="turbidityCod"></vxe-column>
 			</vxe-table>
 		</div>
 

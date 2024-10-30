@@ -24,11 +24,11 @@ export default defineConfig({
 			// 	target: 'http://183.238.194.83:9002/',
 			// 	changeOrigin: true,
 			// },
-			'/bd': {
-				target: 'http://183.238.194.83:9002/bd/',
-				changeOrigin: true,
-				rewrite: (path) => path.replace(/^\/bd/, ''),
-			},
+			// '/bd': {
+			// 	target: 'http://183.238.194.83:9002/bd/',
+			// 	changeOrigin: true,
+			// 	rewrite: (path) => path.replace(/^\/bd/, ''),
+			// },
 			'/arcgis': {
 				target: 'http://map.geoq.cn/',
 				changeOrigin: true,

@@ -47,7 +47,10 @@ async function initMap() {
 	await MapUtility.instance().addLishuizhenRevier()
 	// 平洲，由国控地面站决定是否显示
 	const pingzhouLayer = await MapUtility.instance().addRiverSection()
-	store.setPingzhouLayer(pingzhouLayer)
+	store.setPointLayer('pingzhou', pingzhouLayer)
+	// 浮标01和浮标02，由浮标监测站决定是否显示
+	const fubiaoLayer = await MapUtility.instance().addFubiao()
+	store.setPointLayer('fubiao', fubiaoLayer)
 	// await MapUtility.instance().addScene('fuxi')
 	// await MapUtility.instance().addScene('jianxing')
 	await MapUtility.instance().addScene('siyouLake')
@@ -68,7 +71,7 @@ async function initMap() {
 	MapUtility.instance().MapControl?.on('pointermove', (e) => {
 		const hit = MapUtility.instance().MapControl?.hasFeatureAtPixel(e.pixel, {
 			layerFilter: (layer) => {
-				return layer.get('name') == 'section' || layer.get('name') == 'buoy'
+				return layer.get('name') == 'section' || layer.get('name') == 'fubiao'
 			},
 		})
 		MapUtility.instance().MapControl!.getTargetElement().style.cursor = hit ? 'pointer' : ''
@@ -77,14 +80,23 @@ async function initMap() {
 		var features = MapUtility.instance().MapControl?.getFeaturesAtPixel(e.pixel, {
 			hitTolerance: 1,
 			layerFilter: (layer) => {
-				return layer.get('name') == 'section'
+				return layer.get('name') == 'section' || layer.get('name') == 'fubiao'
 			},
 		})
-
-		if (features!.length > 0 && features![0].get('type')) {
+		console.log(features)
+		const target = features[0]
+		if (!target || !target.get('type')) return
+		if (target.get('code') == 'fubiao01') {
+			store.buoyId = '01'
+			Bus.$emit('showWaterBuoyModal', 'fubiao01')
+		} else if (target.get('code') == 'fubiao02') {
+			store.buoyId = '02'
+			Bus.$emit('showWaterBuoyModal', 'fubiao02')
+		} else if (target.get('code') == 'pz') {
 			Bus.$emit('showWaterMonitoringModal', features![0].get('id'))
 		}
 	})
+
 	// console.log(MapUtility.instance().MapControl?.getLayers())
 }
 

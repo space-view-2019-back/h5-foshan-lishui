@@ -26,13 +26,36 @@ enum Api {
 	geWaterDataList = '/wateData/list', // 水质数据列表
 	getListExcellistExcel = '/wateData/listExcel', // 水质数据列表导出
 	buoyDataList = '/buoyData/list', // 浮标数据
+	monitorDataList = '/monitorData/list', // 水质数据列表
+	monitorDataListExcel = '/monitorData/listExcel', // 水质数据列表
+}
+
+// 浮标数据列表
+export const monitorDataList = (data): Promise<BasicModal<any>> => {
+	return defHttp.post({
+		url: Api.monitorDataList,
+		data,
+		baseURL: 'http://10.67.206.211:8064/',
+	})
+}
+
+// 导出数据列表
+export const monitorDataListExcel = (
+	data: any
+): Promise<BasicModal<getWaterHlzjQualityModal[]>> => {
+	return defHttp.post({
+		url: Api.monitorDataListExcel,
+		data,
+		responseType: 'arraybuffer',
+		baseURL: 'http://10.67.206.211:8064/',
+	})
 }
 
 // 浮标数据列表
 export const buoyDataList = (data): Promise<BasicModal<any>> => {
 	return defHttp.post({
 		url: Api.buoyDataList,
-		data
+		data,
 	})
 }
 

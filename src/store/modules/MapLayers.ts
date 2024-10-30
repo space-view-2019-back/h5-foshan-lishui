@@ -12,18 +12,12 @@ interface Layers {
 	defaultWaterIndex: string
 	regionLayers: LayerNode[]
 	legendOptions: ActiveNode[]
+	buoyId: '01' | '02'
 }
 
 const clockStore = timeStore()
 
 const PointLayers: LayerNode[] = [
-	// {
-	// 	id: 0,
-	// 	key: 'buoyData',
-	// 	name: '浮标数据',
-	// 	active: false,
-	// 	disabled: false,
-	// },
 	{
 		id: 1,
 		key: 'monitor',
@@ -39,16 +33,14 @@ const PointLayers: LayerNode[] = [
 		disabled: false,
 		layer: null,
 	},
-	// {
-	// 	id: 3,
-	// 	key: 'ps_hb1',
-	// 	name: '沉降监测',
-	// 	active: false,
-	// 	disabled: false,
-	// 	layer: null,
-	// 	url: 'http://116.205.233.38:8080/geoserver/foshan/wms',
-	// 	layerName: 'foshan:ps_hb1',
-	// },
+	{
+		id: 3,
+		key: 'fubiao',
+		name: '浮标监测站',
+		active: false,
+		disabled: false,
+		layer: null,
+	},
 ]
 
 const RegionLayers: LayerNode[] = [
@@ -96,6 +88,7 @@ export const MapLayersStore = defineStore('mapLayer', {
 			defaultWaterIndex: 'NH3',
 			regionLayers: RegionLayers, // 蒙版
 			legendOptions: LegendOptions,
+			buoyId: '01',
 		}
 	},
 	getters: {},
@@ -192,9 +185,9 @@ export const MapLayersStore = defineStore('mapLayer', {
 			const hour = CommonUtil.ZeroDecimal(clockStore.currentDateTime.getUTCHours())
 			return year + month + date + 'T' + hour
 		},
-		setPingzhouLayer(layer: Layer) {
+		setPointLayer(key: string, layer: Layer) {
 			this.pointLayers.find((e) => {
-				if (e.key === 'pingzhou') {
+				if (e.key === key) {
 					e.layer = layer
 				}
 			})

@@ -10,6 +10,7 @@ import { Style, Fill, Stroke, Icon, Text } from 'ol/style'
 import Service from '../service'
 import microstationIcon from '../assets/images/station.svg'
 import sectionIcon from '../assets/imagesWater/section.png'
+import buoyIcon from '../assets/imagesWater/buoy.png'
 import { Extent, boundingExtent, extend, getTopLeft } from 'ol/extent'
 import WMTSTileGrid from 'ol/tilegrid/WMTS'
 import pakoUtil from '@/utils/pakoUtil.js'
@@ -158,9 +159,15 @@ export default class MapUtility {
 		}
 
 		this.MapControl.on('moveend', (e: MapEvent) => {
-			storeCommon.center = this.MapControl?.getView().getCenter()!
-			storeCommon.zoom = this.MapControl?.getView().getZoom()!
-			storeCommon.isShp = storeCommon.zoom < 13
+			// storeCommon.center = this.MapControl?.getView().getCenter()!
+			// storeCommon.zoom = this.MapControl?.getView().getZoom()!
+			// storeCommon.isShp = storeCommon.zoom < 13
+		})
+
+		// 获取鼠标点击处的坐标
+		this.MapControl.on('click', (e: any) => {
+			const coordinate = e.coordinate
+			console.log(coordinate)
 		})
 		//ArcGIS
 		// this.MapControl?.addLayer(
@@ -248,6 +255,7 @@ export default class MapUtility {
 			})
 		}
 		const autoFeatures = await getRiverSections(4)
+		console.log(autoFeatures)
 		// if (circle) {
 		// 	layer.layer = this.generateCircle(autoFeatures)
 		// }
@@ -258,6 +266,64 @@ export default class MapUtility {
 			style,
 		})
 		l2.set('name', 'section')
+		this.MapControl?.addLayer(l2)
+		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - index, l2)
+		this.waterStationFeatures = autoFeatures
+		l2.setVisible(false)
+		return l2
+	}
+
+	public async addFubiao() {
+		const style = (f) => {
+			return new Style({
+				image: new Icon({
+					src: buoyIcon,
+					scale: 0.05,
+					displacement: [0, 12],
+				}),
+				text: new Text({
+					text: f.get('name'),
+					fill: new Fill({
+						color: 'white',
+					}),
+					font: '12px 微软雅黑',
+					offsetY: 14,
+					backgroundFill: new Fill({
+						color: 'rgba(59, 56, 79,0.8)',
+					}),
+					textAlign: 'center',
+					textBaseline: 'middle',
+				}),
+			})
+		}
+		const feature1 = new Feature(new Point([113.12434838011009, 23.212055663484477]))
+		feature1.set('id', '1001')
+		feature1.set('name', '浮标01')
+		feature1.set('code', 'fubiao01')
+		feature1.set('altitude', 0)
+		feature1.set('type', 4)
+		feature1.set('level', 1)
+		feature1.set('detail', 'fubiao01')
+		const feature2 = new Feature(new Point([113.1266014356826, 23.21197373954191]))
+		feature2.set('id', '1002')
+		feature2.set('name', '浮标02')
+		feature2.set('code', 'fubiao02')
+		feature2.set('altitude', 0)
+		feature2.set('type', 4)
+		feature2.set('level', 1)
+		feature2.set('detail', 'fubiao02')
+		const autoFeatures = [feature1, feature2] as Feature[]
+		console.log(autoFeatures)
+		// if (circle) {
+		// 	layer.layer = this.generateCircle(autoFeatures)
+		// }
+		const l2 = new VectorLayer({
+			source: new VectorSource({
+				features: autoFeatures,
+			}),
+			style,
+		})
+		l2.set('name', 'fubiao')
 		this.MapControl?.addLayer(l2)
 		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - index, l2)
 		this.waterStationFeatures = autoFeatures

@@ -36,6 +36,7 @@ export async function getRiverSections(type: number) {
 		},
 	}).then((res) => {
 		const records = res.data.info.records
+		console.log('records', records)
 		for (let i = 0; i < records.length; i++) {
 			const longitude = 113.1205
 			const latitude = 23.21215

@@ -52,14 +52,15 @@
 						<img src="@/assets/images/mack.png" alt="" />
 					</div>
 					<div class="content">
-						<div class="title">浮标数据</div>
-						<div class="select date btn prohibit">
+						<div class="title">浮标监测站{{ store.buoyId }}</div>
+						<div class="select date btn">
 							<SelectDate
 								type="datetimerange"
 								format="yyyy-MM-DD HH:mm:ss"
 								:show-close="false"
-								:value="waterModalDefaultTime"
+								:value="fubiaoTime"
 								text-align="left"
+								@change="change1"
 							/>
 						</div>
 						<div class="btn" :class="{ prohibit: exportLoading }">
@@ -108,7 +109,7 @@
 								format="yyyy-MM-DD HH:mm:ss"
 								@change="change2"
 								:show-close="false"
-								:value="waterModalDefaultTime2"
+								:value="dateTime"
 								text-align="left"
 							/>
 						</div>
@@ -135,7 +136,7 @@ import FunctionBox from '@/components/FunctionBox.vue'
 import { MapLayersStore } from '@/store/modules/MapLayers'
 import Select from '@/components/Select.vue'
 import SystemCheckBox from '@/components/SystemCheckBox.vue'
-import { buoyDataList } from '@/api/waterEnv/index'
+import { buoyDataList, monitorDataList, monitorDataListExcel } from '@/api/waterEnv/index'
 import MapUtility from '@/utils/MapUtility'
 import markerIconUrl2 from '@/assets/imagesWater/marker.png'
 import threadUtil from '@/utils/threadUtil'
@@ -183,6 +184,11 @@ const showCheckBox = async (node: LayerNode) => {
 	} else if (node.key === 'ps_hb1') {
 		await changeDeformationLayer(node)
 	} else if (node.key === 'pingzhou') {
+		if (!node.layer) return
+		node.active = !node.active
+		node.layer.setVisible(node.active)
+	} else if (node.key === 'fubiao') {
+		if (!node.layer) return
 		node.active = !node.active
 		node.layer.setVisible(node.active)
 	}
@@ -279,17 +285,30 @@ onMounted(async () => {
 	})
 })
 
+const fubiaoTime = ref<any>([
+	moment(Date.now()).subtract(10, 'days').format('YYYY-MM-DD HH:mm:ss'),
+	moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+])
+
+const change1 = (time: string[]) => {
+	fubiaoTime.value = time
+	BuoyListCurrent.value = 1
+	getData()
+}
+
 const getData = async () => {
 	try {
 		tableLoading.value = true
 		const query = ref({
+			buoyId: store.buoyId,
 			current: BuoyListCurrent.value,
 			pages: 10,
+			startTime: fubiaoTime.value[0],
+			endTime: fubiaoTime.value[1],
 		})
-		const res = await buoyDataList(query.value)
-		const { success, info } = res.data
-		if (success) {
-			BuoyData.value = info.records
+		const res = await monitorDataList(query.value)
+		if (res.data.success) {
+			BuoyData.value = res.data.info.records
 			BuoyListTotal.value = info.total
 		}
 		tableLoading.value = false
@@ -307,6 +326,15 @@ Bus.$on('WaterBuoyPageChange', (page: number) => {
 let exportTimer: any = ''
 const exportLoading = ref(false)
 const BuoyExcel = async () => {
+	// const query = ref({
+	// 	buoyId: store.buoyId,
+	// 	current: BuoyListCurrent.value,
+	// 	pages: 10,
+	// 	startTime: fubiaoTime.value[0],
+	// 	endTime: fubiaoTime.value[1],
+	// })
+	// await monitorDataListExcel(query.value)
+
 	clearTimeout(exportTimer)
 	exportTimer = setTimeout(async () => {
 		exportLoading.value = true
@@ -326,10 +354,10 @@ const showWaterMonitoringModal = ref<boolean>(false)
 const systemSelectOptions = ref<OptionType[]>([{ label: '微站', value: '1', id: '1' }])
 const ParameterIndexDataType = ref<string>(systemSelectOptions.value[0].value)
 const exportLoading2 = ref(false)
-const waterModalDefaultTime2 = ref<any>([
-	new Date(plusDay(format(Date.now(), 'YYYY-MM-DD HH:mm:ss'), -10)),
-	new Date(format(Date.now(), 'YYYY-MM-DD HH:mm:ss')),
-])
+// const waterModalDefaultTime2 = ref<any>([
+// 	new Date(plusDay(format(Date.now(), 'YYYY-MM-DD HH:mm:ss'), -10)),
+// 	new Date(format(Date.now(), 'YYYY-MM-DD HH:mm:ss')),
+// ])
 // moment 获取10天前时间
 
 const dateTime = ref<any>([
@@ -397,7 +425,7 @@ onUnmounted(() => {
 }
 .region {
 	width: 100%;
-	height: 76px;
+	height: 106px;
 	padding-top: 5px;
 	font-size: 12px;
 	.switch {
