@@ -1,6 +1,6 @@
 <template>
 	<div class="tool-bar">
-		<div class="shadeLayers tool-bar-item">
+		<!-- <div class="shadeLayers tool-bar-item">
 			<FunctionBox align="center" title="区域" type="atmosphere">
 				<Button
 					v-for="node in regionLayers"
@@ -10,7 +10,7 @@
 					>{{ node.name }}</Button
 				>
 			</FunctionBox>
-		</div>
+		</div> -->
 		<div class="monitor-time tool-bar-item">
 			<FunctionBox align="center" title="监测时间" type="atmosphere">
 				<Button
@@ -77,6 +77,8 @@ const waterLayerOptions = computed(() => {
 			return e.label.includes('ls')
 		} else if (currentRegion.value === 'siyou') {
 			return e.label.includes('sy')
+		} else if (currentRegion.value === 'yueyahu') {
+			return e.label.includes('yy')
 		}
 	})
 	// 排序
@@ -117,7 +119,10 @@ const swithShadeLayer = (node: LayerNode) => {
 	}
 	if (!node.active) {
 		store.swithShadeLayer(node)
+	} else {
+		MapUtility.instance().zoomToJsonLayersByName(node.key)
 	}
+
 	// 切换监测图层
 	if (waterLayerOptions.value.length) {
 		store.changeWaterTime(waterLayerOptions.value[0].value)
@@ -144,6 +149,7 @@ const options = computed(() => {
 		isRegion: currentRegion.value === e.region,
 	}))
 	const filterOptions = tempOptions.filter((e) => e.isRegion)
+	filterOptions.sort((a, b) => b.value.localeCompare(a.value))
 	return filterOptions
 })
 const currentTime = ref('')
@@ -163,6 +169,8 @@ const labelLayerMaps: LabelLayerMaps = {}
 const loadImages = () => {
 	const findActiveRegionKey = regionLayers.value.find((e) => e.active).key
 	swipe.options = []
+	// 时间从旧到新排序，为了适应202410里水的影像盖住202402影像
+	timeList.sort((a, b) => a.label.localeCompare(b.label))
 	for (let i = 0; i < timeList.length; i++) {
 		if (!labelLayerMaps[timeList[i].url]) {
 			labelLayerMaps[timeList[i].url] = MapUtility.instance().addXyzLayer(timeList[i].url!, 0)
@@ -183,6 +191,15 @@ const loadImages = () => {
 				layer: labelLayerMaps[timeList[i].url],
 			})
 		}
+	}
+
+	// ！！！！！！！！！！！！！！！！！！
+	// 临时代码，等202410月数据完整之后删除
+	if (currentTime.value === '2024年10月' && findActiveRegionKey === 'lishuizhen') {
+		const find202402lishui = timeList.find(
+			(e) => e.label === '2024年02月' && e.region === 'lishuizhen'
+		)
+		labelLayerMaps[find202402lishui.url].setVisible(true)
 	}
 
 	if (swipe.options.length > 1) {

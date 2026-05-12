@@ -35,7 +35,7 @@ export const monitorDataList = (data): Promise<BasicModal<any>> => {
 	return defHttp.post({
 		url: Api.monitorDataList,
 		data,
-		baseURL: 'http://10.67.206.211:8064/',
+		// baseURL: 'http://10.67.206.211:8064/',
 	})
 }
 
@@ -47,7 +47,6 @@ export const monitorDataListExcel = (
 		url: Api.monitorDataListExcel,
 		data,
 		responseType: 'arraybuffer',
-		baseURL: 'http://10.67.206.211:8064/',
 	})
 }
 

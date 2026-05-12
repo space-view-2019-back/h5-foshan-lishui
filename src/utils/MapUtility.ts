@@ -30,7 +30,7 @@ import BaseLayer from 'ol/layer/Base'
 // https://v0.yiketianqi.com/free/day?appid=86866854&appsecret=LVfB3XTg&cityid=CN101043300
 const storeCommon = commonStore()
 const myAirStore = airStore()
-const tianditu_token: string = 'c53adf33f6ac2f6ca54c3f9c9233f125'
+const tianditu_token: string = '436ce7e50d27eede2f2929307e6b33c0'
 // http://t4.tianditu.com/DataServer?T=img_w&tk=c53adf33f6ac2f6ca54c3f9c9233f125&x={x}&y={y}&l={z}
 interface InitMapOptions {
 	openStreetMap?: boolean
@@ -181,15 +181,17 @@ export default class MapUtility {
 		// )
 		//Bing 影像底图
 
-		this.MapControl.addLayer(
-			new TileLayer({
-				source: new BingMaps({
-					key: 'AhzYGR4UaEPxePcDcG1g8ZpvUV4xoespdD_LydN9oh0S9XAgMfE8jEzrem1WxTxU',
-					imagerySet: 'Aerial',
-				}),
-				preload: Infinity,
-			})
-		)
+		// this.MapControl.addLayer(
+		// 	new TileLayer({
+		// 		source: new BingMaps({
+		// 			key: 'AhzYGR4UaEPxePcDcG1g8ZpvUV4xoespdD_LydN9oh0S9XAgMfE8jEzrem1WxTxU',
+		// 			imagerySet: 'Aerial',
+		// 		}),
+		// 		preload: Infinity,
+		// 	})
+		// )
+		this.addTianditu('img_w', 0)
+
 		// await this.addRegion()
 		// await this.addShade()
 		// this.addWmsLayer({
@@ -255,7 +257,6 @@ export default class MapUtility {
 			})
 		}
 		const autoFeatures = await getRiverSections(4)
-		console.log(autoFeatures)
 		// if (circle) {
 		// 	layer.layer = this.generateCircle(autoFeatures)
 		// }
@@ -273,7 +274,7 @@ export default class MapUtility {
 		return l2
 	}
 
-	public async addFubiao() {
+	public async addFubiao(e: any = {}) {
 		const style = (f) => {
 			return new Style({
 				image: new Icon({
@@ -296,27 +297,20 @@ export default class MapUtility {
 				}),
 			})
 		}
-		const feature1 = new Feature(new Point([113.12434838011009, 23.212055663484477]))
-		feature1.set('id', '1001')
-		feature1.set('name', '浮标01')
-		feature1.set('code', 'fubiao01')
-		feature1.set('altitude', 0)
-		feature1.set('type', 4)
-		feature1.set('level', 1)
-		feature1.set('detail', 'fubiao01')
-		const feature2 = new Feature(new Point([113.1266014356826, 23.21197373954191]))
-		feature2.set('id', '1002')
-		feature2.set('name', '浮标02')
-		feature2.set('code', 'fubiao02')
-		feature2.set('altitude', 0)
-		feature2.set('type', 4)
-		feature2.set('level', 1)
-		feature2.set('detail', 'fubiao02')
-		const autoFeatures = [feature1, feature2] as Feature[]
-		console.log(autoFeatures)
-		// if (circle) {
-		// 	layer.layer = this.generateCircle(autoFeatures)
-		// }
+		const autoFeatures = [] as Feature[]
+
+		Object.keys(e).forEach((key) => {
+			const feature = new Feature(new Point(e[key].position))
+			feature.set('id', e[key].id)
+			feature.set('name', e[key].name)
+			feature.set('code', e[key].code)
+			feature.set('altitude', e[key].altitude)
+			feature.set('type', e[key].type)
+			feature.set('level', e[key].level || 1)
+			feature.set('detail', e[key].detail || 'fubiao01')
+			autoFeatures.push(feature)
+		})
+
 		const l2 = new VectorLayer({
 			source: new VectorSource({
 				features: autoFeatures,
@@ -466,11 +460,17 @@ export default class MapUtility {
 			})
 	}
 	public addTianditu(type: string, index?: number): Layer {
-		const tiandituLayer = new TileLayer({
+		// const tiandituLayer = new TileLayer({
+		// 	source: new XYZ({
+		// 		url: `http://t4.tianditu.com/DataServer?T=${type}_w&tk=${tianditu_token}&x={x}&y={y}&l={z}`,
+		// 	}),
+		// 	// extent: [106.32244653310148, 28.40505392904303, 107.09557756399136, 29.2387096155165],
+		// })
+		const tiandituLayer = new CanvasTile({
 			source: new XYZ({
-				url: `http://t4.tianditu.com/DataServer?T=${type}_w&tk=${tianditu_token}&x={x}&y={y}&l={z}`,
+				url: `http://t0.tianditu.com/DataServer?T=${type}&x={x}&y={y}&l={z}&tk=${tianditu_token}`,
+				crossOrigin: 'anoymous',
 			}),
-			// extent: [106.32244653310148, 28.40505392904303, 107.09557756399136, 29.2387096155165],
 		})
 		if (!index || index < 0) {
 			this.MapControl?.addLayer(tiandituLayer)
@@ -655,7 +655,7 @@ export default class MapUtility {
 	public zoomToJsonLayersByName(name: string) {
 		if (this.jsonLayers[name]) {
 			const extent = this.jsonLayers[name].getSource().getExtent()
-			this.MapControl!.getView().fit(extent, { duration: 1000, padding: [200, 100, 100, 100] })
+			this.MapControl!.getView().fit(extent, { duration: 1000, padding: [90, 150, 20, 150] })
 		} else {
 			setTimeout(() => {
 				this.zoomToJsonLayersByName(name)
@@ -755,7 +755,9 @@ export default class MapUtility {
 					})
 				},
 			})
+			// vecLayer.setVisible(false)
 			vecLayer.set('name', fileName)
+			this.jsonLayers[fileName] = vecLayer
 			this.MapControl?.addLayer(vecLayer)
 		})
 	}
@@ -1118,8 +1120,9 @@ export default class MapUtility {
 			}),
 		})
 		vecLayer.set('name', 'shade')
-		MapUtility.instance().MapControl?.addLayer(vecLayer)
-		// this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - 2, vecLayer)
+		// MapUtility.instance().MapControl?.addLayer(vecLayer)
+		// 不能盖住平洲
+		this.MapControl?.getLayers().insertAt(this.MapControl?.getLayers().getLength() - 1, vecLayer)
 		// 判断是否需要缩放到图层
 		if (isZoomTo) {
 			const vectorSource = new VectorSource({
@@ -1221,6 +1224,7 @@ export default class MapUtility {
 			duration: 500, // 可选的动画持续时间（毫秒）
 		})
 	}
+
 	private flashFeature(feature: Feature, nameProperty: string) {
 		// let stylePolyline: any = feature.getStyle()
 		const text = new Text({

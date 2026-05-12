@@ -55,7 +55,6 @@ const getLeftOption = computed(() => {
 	const tempOptions = storeRef.options.value.filter(
 		(item) => item.value !== storeRef.rightVaue.value
 	)
-	console.log(tempOptions)
 	return tempOptions
 })
 const getRightOption = computed(() => {
@@ -68,7 +67,6 @@ const getRightOption = computed(() => {
 function handleUpdateValue(value: string, option: swipeOptionNode, right: boolean) {
 	if (option.layer) {
 		const l = toRaw(option.layer)
-		console.log(l)
 
 		MapUtility.instance().swipeCtr?.removeLayer(l)
 		MapUtility.instance().swipeCtr?.addLayer(l, right)

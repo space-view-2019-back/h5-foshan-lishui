@@ -10,7 +10,7 @@ export const commonStore = defineStore('common', {
 			// center: [112.997, 23.047],
 			/* 南海 */
 			center: [113.13490681643503, 23.233213119633486], // 里水
-			zoom: 10.8,
+			zoom: 11.8,
 			isShp: true,
 		}
 	},

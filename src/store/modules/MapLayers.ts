@@ -12,7 +12,7 @@ interface Layers {
 	defaultWaterIndex: string
 	regionLayers: LayerNode[]
 	legendOptions: ActiveNode[]
-	buoyId: '01' | '02'
+	buoyId: '01' | '02' | '03'
 }
 
 const clockStore = timeStore()
@@ -116,13 +116,14 @@ export const MapLayersStore = defineStore('mapLayer', {
 		},
 		async initShade() {
 			const activeRegion = this.regionLayers.find((e) => e.active)
-			await MapUtility.instance().addShadeByName(activeRegion!.key)
+			await MapUtility.instance().addShadeByName(activeRegion!.key, false)
 		},
 		async initShadeReverse() {
 			// const activeRegion = this.regionLayers.find((e) => e.active)
 			// await MapUtility.instance().addShadeReverseByName(activeRegion!.key)
 			await MapUtility.instance().addShadeReverseByName('lishuizhen')
 			await MapUtility.instance().addShadeReverseByName('siyou')
+			await MapUtility.instance().addShadeReverseByName('yueyahu')
 		},
 		// 切换蒙版
 		async swithShadeLayer(node: LayerNode, isZoomTo = true) {

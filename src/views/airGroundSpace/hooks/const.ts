@@ -31,6 +31,11 @@ export const regionLabels = [
 export const timeList = [
 	// 里水
 	{
+		label: '2024年10月',
+		url: 'http://183.238.194.83:7080/services/lishui_202410/tiles/{z}/{x}/{y}.png',
+		region: 'lishuizhen',
+	},
+	{
 		label: '2024年02月',
 		url: 'http://183.238.194.83:7080/services/lishui_202402/tiles/{z}/{x}/{y}.png',
 		region: 'lishuizhen',
@@ -57,6 +62,11 @@ export const timeList = [
 	},
 	// 四友
 	{
+		label: '2024年08月',
+		url: 'http://183.238.194.83:7080/services/siyou_202408/tiles/{z}/{x}/{y}.png',
+		region: 'siyou',
+	},
+	{
 		label: '2023年07月',
 		url: 'http://183.238.194.83:7080/services/siyou_202307/tiles/{z}/{x}/{y}.png',
 		region: 'siyou',
@@ -67,6 +77,11 @@ export const timeList = [
 		region: 'siyou',
 	},
 	// 月牙湖
+	{
+		label: '2024年08月',
+		url: 'http://183.238.194.83:7080/services/yueya_202408/tiles/{z}/{x}/{y}.png',
+		region: 'yueyahu',
+	},
 	{
 		label: '2023年07月',
 		url: 'http://183.238.194.83:7080/services/yueya_202307/tiles/{z}/{x}/{y}.png',
@@ -109,106 +124,32 @@ const names = [
 		label: '叶绿素a',
 	},
 ]
-export const waterLayersMap: Record<string, LayerNode[]> = {
-	'20230715_sy': names.map((item, index) => ({
+const baseUrl = 'http://183.238.194.83:8091/geoserver/foshan/wms'
+
+const createLayers = (layerName, region) => {
+	return names.map((item, index) => ({
 		id: index,
 		key: item.key,
 		name: item.label,
-		layerName: `foshan:siyou_GF2_20230715_${item.key}`,
+		layerName: layerName + item.key,
+		// layerName: `foshan:${region}_GF${suffix}_${date}_${item.key}`,
 		active: false,
-		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
-		region: 'siyou',
-	})),
-	'20230725_ls': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:lishui_GF2_20230725_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
-		region: 'lishuizhen',
-	})),
-	'20240212_ls': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:liushui_GF2_20240212_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
-		region: 'lishuizhen',
-	})),
-	'20240805_ls': names.map((item, index) => ({
-		id: index,
-		key: item.key,
-		name: item.label,
-		layerName: `foshan:lishui_GF6_20240805_${item.key}`,
-		active: false,
-		url: 'http://183.238.194.83:8091/geoserver/foshan/wms',
-		region: 'lishuizhen',
-	})),
-	// '20230725_ls': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:lishui_GF2_20230725_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'lishuizhen',
-	// })),
-	// '20230715_sy': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:siyou_GF2_20230715_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'siyou',
-	// })),
-	// '20240212_fx': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:fuxi_GF2_20240212_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'fuxi',
-	// })),
-	// '20240212_jx': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:jianxing_GF2_20240212_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'jianxing',
-	// })),
-	// '20240805_fx': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:fuxi_GF6_20240805_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'fuxi',
-	// })),
-	// '20240805_jx': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:jianxing_GF6_20240805_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'jianxing',
-	// })),
-	// '20240805_sy': names.map((item, index) => ({
-	// 	id: index,
-	// 	key: item.key,
-	// 	name: item.label,
-	// 	layerName: `foshan:siyou_GF6_20240805_${item.key}`,
-	// 	active: false,
-	// 	url: 'http://183.238.194.83:9002/geoserver/foshan/wms',
-	// 	region: 'siyou',
-	// })),
+		url: baseUrl,
+		region,
+	}))
+}
+
+export const waterLayersMap = {
+	'20230715_sy': createLayers('foshan:siyou_GF2_20230715_', 'siyou'),
+	'20230805_sy': createLayers('foshan:siyou_GF6_20240805_', 'siyou'),
+	'20241010_sy': createLayers('foshan:siyou_GF6_20241010_', 'siyou'),
+	'20230725_ls': createLayers('foshan:lishui_GF2_20230725_', 'lishuizhen'),
+	'20240212_ls': createLayers('foshan:liushui_GF2_20240212_', 'lishuizhen'),
+	'20240805_ls': createLayers('foshan:lishui_GF6_20240805_', 'lishuizhen'),
+	'20241028_ls': createLayers('foshan:lishui_DFHY01_20241028_', 'lishuizhen'),
+	'20240211_yy': createLayers('foshan:yueya_GF6_20240211_', 'yueyahu'),
+	'20240805_yy': createLayers('foshan:yueya_GF6_20240805_', 'yueyahu'),
+	'20241010_yy': createLayers('foshan:yueya_GF6_20241010_', 'yueyahu'),
 }
 
 export const appendPoints = () => {

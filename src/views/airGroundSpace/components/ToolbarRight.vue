@@ -53,6 +53,9 @@
 					</div>
 					<div class="content">
 						<div class="title">浮标监测站{{ store.buoyId }}</div>
+						<div class="btn" :class="{ prohibit: exportLoading }">
+							<div @click="updatePosition">实时定位</div>
+						</div>
 						<div class="select date btn">
 							<SelectDate
 								type="datetimerange"
@@ -63,6 +66,7 @@
 								@change="change1"
 							/>
 						</div>
+
 						<div class="btn" :class="{ prohibit: exportLoading }">
 							<div @click="BuoyExcel">
 								{{ exportLoading ? '正在导出...' : '导出' }}
@@ -75,9 +79,9 @@
 			<NCard>
 				<BuoyDataTable
 					:loading="tableLoading"
-					:data="BuoyData"
+					:data="filterBuoyData"
 					:current="BuoyListCurrent"
-					:total="BuoyListTotal"
+					:total="filterBuoyListTotal"
 				/>
 			</NCard>
 		</NModal>
@@ -149,8 +153,82 @@ import WaterMonitoringStation from './WaterMonitoringStation.vue'
 import SelectDate from '@/components/selectDate.vue'
 import { exportExcelFront } from '@/utils/index'
 import moment from 'moment'
+import exportUtil from '@/utils/exportUtil'
+import * as XLSX from 'xlsx'
 
 const store = MapLayersStore()
+
+const buoyMaps = {
+	'01': {
+		id: '1001',
+		name: '浮标01',
+		code: 'fubiao01',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao01',
+		position: [113.12669799520714, 23.211969103959945],
+	},
+	'02': {
+		id: '1002',
+		name: '浮标02',
+		code: 'fubiao02',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao02',
+		position: [113.12594697668297, 23.21261283412352],
+	},
+	'03': {
+		id: '1003',
+		name: '浮标03',
+		code: 'fubiao03',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao03',
+		position: [113.12424671281128, 23.21202218557472],
+	},
+}
+
+const updatePosition = async () => {
+	if (filterBuoyData.value.length === 0) {
+		return
+	}
+	const target = filterBuoyData.value[0]
+	if (!target.longitude || !target.latitude) {
+		return
+	}
+	const newPosition = [target.longitude, target.latitude]
+	const buoyId = store.buoyId
+	const _buoyMaps = JSON.parse(JSON.stringify(buoyMaps))
+	_buoyMaps[buoyId].position = newPosition
+	MapUtility.instance().removeLayersByName('fubiao')
+	const fubiaoLayer = await MapUtility.instance().addFubiao(_buoyMaps)
+	fubiaoLayer.setVisible(true)
+	store.setPointLayer('fubiao', fubiaoLayer)
+	window.$message.success('定位成功')
+	// 地图跳转到newPosition
+	// 地图跳转到newPosition
+	MapUtility.instance().MapControl?.getView().animate({
+		center: newPosition, // newPosition 如 [经度, 纬度]
+		duration: 1000, // 可选：动画持续时间（毫秒）
+	})
+}
+
+const isWaterBuoyModal = ref<boolean>(false)
+
+watch(
+	() => isWaterBuoyModal.value,
+	async (val) => {
+		if (!val) {
+			// MapUtility.instance().removeLayersByName('fubiao')
+			// const fubiaoLayer = await MapUtility.instance().addFubiao(buoyMaps)
+			// fubiaoLayer.setVisible(true)
+			// store.setPointLayer('fubiao', fubiaoLayer)
+		}
+	}
+)
 
 // 时间格式化
 const formatDate = (date: string) => {
@@ -182,15 +260,24 @@ const showCheckBox = async (node: LayerNode) => {
 		// 河涌监测站
 		await changeMonitorLayer(node)
 	} else if (node.key === 'ps_hb1') {
-		await changeDeformationLayer(node)
+		// await changeDeformationLayer(node)
 	} else if (node.key === 'pingzhou') {
 		if (!node.layer) return
 		node.active = !node.active
 		node.layer.setVisible(node.active)
+		if (node.active) {
+			MapUtility.instance().zoomToPoints([[113.198202, 23.01581]])
+		}
 	} else if (node.key === 'fubiao') {
 		if (!node.layer) return
 		node.active = !node.active
 		node.layer.setVisible(node.active)
+		if (node.active) {
+			MapUtility.instance().zoomToPoints([
+				[113.12434838011009, 23.212055663484477],
+				[113.1266014356826, 23.21197373954191],
+			])
+		}
 	}
 }
 
@@ -266,7 +353,6 @@ const changeLegend = (node: ActiveNode) => {
 /**
  * 浮标
  */
-const isWaterBuoyModal = ref<boolean>(false)
 const tableLoading = ref(false)
 // 修改时间
 const waterModalDefaultTime = ref<any>([
@@ -277,12 +363,25 @@ const waterModalDefaultTime = ref<any>([
 const BuoyData = ref<any>([])
 const BuoyListCurrent = ref(1)
 const BuoyListTotal = ref(0)
+const Buoy3ListTotal = ref(0)
 onMounted(async () => {
-	Bus.$on('showWaterBuoyModal', () => {
+	Bus.$on('showWaterBuoyModal', async (type: 'fubiao01' | 'fubiao02' | 'fubiao03') => {
 		isWaterBuoyModal.value = true
-		BuoyListCurrent.value = 1
-		getData()
+		if (type == 'fubiao01' || type == 'fubiao02') {
+			BuoyListCurrent.value = 1
+			await getData()
+		} else {
+			// 读取本地excel数据
+			await getExcelData()
+		}
 	})
+})
+
+const filterBuoyListTotal = computed(() => {
+	if (store.buoyId == '01' || store.buoyId == '02') {
+		return BuoyListTotal.value
+	}
+	return Buoy3ListTotal.value
 })
 
 const fubiaoTime = ref<any>([
@@ -293,7 +392,9 @@ const fubiaoTime = ref<any>([
 const change1 = (time: string[]) => {
 	fubiaoTime.value = time
 	BuoyListCurrent.value = 1
-	getData()
+	if (store.buoyId == '01' || store.buoyId == '02') {
+		getData()
+	}
 }
 
 const getData = async () => {
@@ -309,7 +410,7 @@ const getData = async () => {
 		const res = await monitorDataList(query.value)
 		if (res.data.success) {
 			BuoyData.value = res.data.info.records
-			BuoyListTotal.value = info.total
+			BuoyListTotal.value = res.data.info.total
 		}
 		tableLoading.value = false
 	} catch (error) {
@@ -317,35 +418,132 @@ const getData = async () => {
 	}
 }
 
+const getExcelData = async () => {
+	const excel = await readExcel('buoy03_water_quality.xlsx')
+	if (excel.length > 0) {
+		BuoyData.value = excel.map((e: any) => {
+			return {
+				buoyId: e.浮标编号_buoyId,
+				monitorTime: e.监测时间_monitorTime,
+				longitude: e.经度_longitude,
+				latitude: e.纬度_latitude,
+				temperature: e.温度_temperature,
+				dissolvedOxygen: e.溶解氧_dissolvedOxygen,
+				ph: e.酸碱度_ph,
+				turbidity: e.浊度_turbidity,
+				ammoniaNitrogen: e.氨氮_ammoniaNitrogen,
+				cod: e.COD_cod,
+				chlorophyll: e.叶绿素a_chlorophyll,
+				turbidityCod: e.cod内置浊度_turbidityCod,
+			}
+		})
+	}
+}
+
+/**
+ * 根据时间过滤数据
+ */
+const filterBuoyData = computed(() => {
+	if (store.buoyId == '01' || store.buoyId == '02') {
+		return BuoyData.value
+	}
+	const data = BuoyData.value.filter((e) => {
+		return moment(e.monitorTime).isBetween(fubiaoTime.value[0], fubiaoTime.value[1])
+	})
+	Buoy3ListTotal.value = data.length
+	// 分页
+	const start = (BuoyListCurrent.value - 1) * 10
+	const end = start + 10
+	return data.slice(start, end)
+})
+
 Bus.$on('WaterBuoyPageChange', (page: number) => {
 	BuoyListCurrent.value = page
-	getData()
+	if (store.buoyId == '01' || store.buoyId == '02') {
+		getData()
+	}
 })
+
+/**
+ * 读取excel文件数据
+ */
+const readExcel = async (fileName) => {
+	// 读取 Excel 文件
+	const response = await fetch(`${fileName}?t=${Date.now()}`) // 访问 public 文件夹中的文件
+	const data = await response.arrayBuffer() // 以 ArrayBuffer 读取文件
+	const workbook = XLSX.read(data) // 解析文件
+
+	// 假设我们只处理第一个工作表
+	const firstSheetName = workbook.SheetNames[0]
+	const worksheet = workbook.Sheets[firstSheetName]
+
+	// 转换工作表为 JSON
+	return XLSX.utils.sheet_to_json(worksheet) || []
+}
 
 // 导出excel
 let exportTimer: any = ''
 const exportLoading = ref(false)
 const BuoyExcel = async () => {
-	// const query = ref({
-	// 	buoyId: store.buoyId,
-	// 	current: BuoyListCurrent.value,
-	// 	pages: 10,
-	// 	startTime: fubiaoTime.value[0],
-	// 	endTime: fubiaoTime.value[1],
-	// })
-	// await monitorDataListExcel(query.value)
-
-	clearTimeout(exportTimer)
-	exportTimer = setTimeout(async () => {
-		exportLoading.value = true
-		exportExcelFront('BuoyIndexTable', '浮标数据', () => {
-			setTimeout(() => {
-				exportLoading.value = false
-			}, 1000)
+	if (store.buoyId == '01' || store.buoyId == '02') {
+		const query = ref({
+			buoyId: store.buoyId,
+			startTime: fubiaoTime.value[0],
+			endTime: fubiaoTime.value[1],
 		})
-	})
+		const promise = await monitorDataListExcel(query.value)
+		exportUtil.exportExcel(promise.data, promise)
+	} else {
+		BuoyExcel2()
+	}
+
+	// clearTimeout(exportTimer)
+	// exportTimer = setTimeout(async () => {
+	// 	exportLoading.value = true
+	// 	exportExcelFront('BuoyIndexTable', '浮标数据', () => {
+	// 		setTimeout(() => {
+	// 			exportLoading.value = false
+	// 		}, 1000)
+	// 	})
+	// })
 }
 
+/**
+ * 导出BuoyData.value到txt
+ */
+const BuoyExcel2 = () => {
+	if (!BuoyData.value || BuoyData.value.length === 0) {
+		return
+	}
+
+	// 构建文件内容
+	let fileContent =
+		'浮标编号 监测时间 经度 纬度 温度 溶解氧 酸碱度 浊度 氨氮 COD 叶绿素a cod内置浊度\n'
+
+	BuoyData.value.forEach((item) => {
+		fileContent += `${item.buoyId} ${item.monitorTime} ${item.longitude} ${item.latitude} ${item.temperature} ${item.dissolvedOxygen} ${item.ph} ${item.turbidity} ${item.ammoniaNitrogen} ${item.cod} ${item.chlorophyll} ${item.turbidityCod}\n`
+	})
+
+	// 创建 Blob 对象
+	const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' })
+
+	// 创建下载链接
+	const url = URL.createObjectURL(blob)
+	const link = document.createElement('a')
+	link.href = url
+
+	// 设置文件名，使用会议记录的文件名或默认名称
+	const fileName = '浮标监测站03.txt'
+	link.download = fileName
+
+	// 触发下载
+	document.body.appendChild(link)
+	link.click()
+
+	// 清理
+	document.body.removeChild(link)
+	URL.revokeObjectURL(url)
+}
 /**
  * 平洲
  */
@@ -425,7 +623,7 @@ onUnmounted(() => {
 }
 .region {
 	width: 100%;
-	height: 106px;
+	height: 96px;
 	padding-top: 5px;
 	font-size: 12px;
 	.switch {

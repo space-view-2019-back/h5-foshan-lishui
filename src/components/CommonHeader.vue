@@ -49,13 +49,14 @@ const showLogOut = () => {
 	color: #fff;
 	background-color: #4874cb;
 	.home-header-title {
-		font-size: 18px;
+		font-size: 22px;
 		margin-right: auto;
 		letter-spacing: 2px;
 	}
 	.item {
 		display: flex;
 		align-items: center;
+		gap: 4px;
 		margin: 0 16px;
 		cursor: pointer;
 	}

@@ -34,22 +34,54 @@ const legendUrl = computed(() => {
 	}
 })
 
+const buoyMaps = {
+	'01': {
+		id: '1001',
+		name: '浮标01',
+		code: 'fubiao01',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao01',
+		position: [113.12669799520714, 23.211969103959945],
+	},
+	'02': {
+		id: '1002',
+		name: '浮标02',
+		code: 'fubiao02',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao02',
+		position: [113.12594697668297, 23.21261283412352],
+	},
+	'03': {
+		id: '1003',
+		name: '浮标03',
+		code: 'fubiao03',
+		altitude: 0,
+		type: 4,
+		level: 1,
+		detail: 'fubiao03',
+		position: [113.12424671281128, 23.21202218557472],
+	},
+}
+
 /**
  * 顺序（从底往上）：底图-各日期影像图-river-水质参数-湖泊矢量-markers-shade
  */
 async function initMap() {
 	await MapUtility.instance().InitMap('map') // bing底图
+	await store.initShadeReverse()
 	Bus.$emit('loadTimeListImages') // 影像底图
 	await threadUtil.sleep(500)
 	// 隔0.5秒之后加载水质参数图层
 	store.initLayer()
 	// 河流
 	await MapUtility.instance().addLishuizhenRevier()
-	// 平洲，由国控地面站决定是否显示
-	const pingzhouLayer = await MapUtility.instance().addRiverSection()
-	store.setPointLayer('pingzhou', pingzhouLayer)
+
 	// 浮标01和浮标02，由浮标监测站决定是否显示
-	const fubiaoLayer = await MapUtility.instance().addFubiao()
+	const fubiaoLayer = await MapUtility.instance().addFubiao(buoyMaps)
 	store.setPointLayer('fubiao', fubiaoLayer)
 	// await MapUtility.instance().addScene('fuxi')
 	// await MapUtility.instance().addScene('jianxing')
@@ -57,12 +89,16 @@ async function initMap() {
 	await MapUtility.instance().addScene('yueyalake')
 	// 点-浮标
 	// initBuoy()
-	// 最后加遮罩
-	await store.initShade()
+	// 平洲，由国控地面站决定是否显示
+	const pingzhouLayer = await MapUtility.instance().addRiverSection()
+	store.setPointLayer('pingzhou', pingzhouLayer)
+	// 最后加遮罩 2025-07-19临时修改，不加遮罩
+	// await store.initShade()
+
 	// await MapUtility.instance().addShadePolyline('nanhai')
 	// 加载时间序列影像，并打开默认数据
 
-	console.log(MapUtility.instance().MapControl.getLayers())
+	// console.log(MapUtility.instance().MapControl.getLayers())
 	// await MapUtility.instance().addQiandenghu()
 	// await MapUtility.instance().addHuangdongjing()
 
@@ -84,7 +120,7 @@ async function initMap() {
 			},
 		})
 		console.log(features)
-		const target = features[0]
+		const target = features![0]
 		if (!target || !target.get('type')) return
 		if (target.get('code') == 'fubiao01') {
 			store.buoyId = '01'
@@ -92,6 +128,9 @@ async function initMap() {
 		} else if (target.get('code') == 'fubiao02') {
 			store.buoyId = '02'
 			Bus.$emit('showWaterBuoyModal', 'fubiao02')
+		} else if (target.get('code') == 'fubiao03') {
+			store.buoyId = '03'
+			Bus.$emit('showWaterBuoyModal', 'fubiao03')
 		} else if (target.get('code') == 'pz') {
 			Bus.$emit('showWaterMonitoringModal', features![0].get('id'))
 		}
@@ -207,7 +246,11 @@ setTimeout(() => {
 	console.log('地图中心点：', center)
 	console.log('地图缩放级别：', zoom)
 }, 3000)
-onUnmounted(() => {})
+onUnmounted(() => {
+	store.pointLayers.forEach((e) => {
+		e.active = false
+	})
+})
 </script>
 
 <style lang="scss" scoped>

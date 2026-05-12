@@ -9,7 +9,7 @@
 				:class="{ '--active-region': currentRegion === item.name }"
 				v-for="item in regions"
 				:key="item.name"
-				@click="currentRegion = item.name"
+				@click="changeRegion(item)"
 			>
 				{{ item.name }}
 			</div>
@@ -17,26 +17,51 @@
 		<div class="home-body-right">
 			<div class="buttons">
 				<n-button
-					:class="{ '--active': currentIndex === index }"
+					:class="{ '--active': currentBtn === item.name }"
 					v-for="(item, index) in btns"
 					:key="item.name"
-					@click="currentIndex = index"
+					@click="changeBtn(item.name)"
 					>{{ item.name }}</n-button
 				>
 			</div>
 			<div class="date-time">
 				<span>年份：</span>
-				<n-select v-model:value="year" :options="yearOptions" />
+				<n-select v-model:value="year" :options="yearOptions" @update:value="changeTime" />
 				<span>月份：</span>
-				<n-select v-model:value="month" :options="monthOptions" clearable />
+				<n-select
+					v-model:value="month"
+					@update:value="changeTime"
+					:options="monthOptions"
+					clearable
+				/>
 			</div>
 			<div class="table-container">
 				<n-data-table
+					:loading="loading"
+					v-if="currentBtn === '浮标监测数据'"
+					flex-height
+					align="center"
+					:columns="fubiaoColumns"
+					:data="asyncTableData"
+					:style="{ height: `${height - 32}px` }"
+					striped
+				/>
+				<n-pagination
+					v-if="currentBtn === '浮标监测数据'"
+					v-model:page="page"
+					v-model:page-size="pageSize"
+					:page-count="pageCount"
+					show-size-picker
+					:page-sizes="pageSizes"
+					@update:page="getData"
+					@update:page-size="updatePageSize"
+				/>
+				<n-data-table
+					v-else
 					flex-height
 					align="center"
 					:columns="columns"
 					:data="tableData"
-					:pagination="pagination"
 					:style="{ height: `${height}px` }"
 					striped
 				/>
@@ -46,11 +71,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { NButton, NSelect, NDataTable } from 'naive-ui'
+import { ref, onMounted, onBeforeMount, computed, watchEffect, watch } from 'vue'
+import { NButton, NSelect, NDataTable, NPagination } from 'naive-ui'
 import CommonHeader from '@/components/CommonHeader.vue'
+import { monitorDataList } from '@/api/waterEnv/index'
+import * as XLSX from 'xlsx'
+import { lishuiFubiaoColumns } from './hooks/index'
 
-const currentIndex = ref(0)
+const currentBtn = ref('高分卫星影像')
 const btns = ref([
 	{
 		name: '高分卫星影像',
@@ -68,6 +96,9 @@ const btns = ref([
 		name: '物化检测数据',
 	},
 ])
+const changeBtn = (name) => {
+	currentBtn.value = name
+}
 
 const currentRegion = ref('里水河流域')
 const regions = ref([
@@ -82,7 +113,14 @@ const regions = ref([
 	},
 ])
 
+const changeRegion = (item) => {
+	currentRegion.value = item.name
+}
+
 const year = ref('2024')
+onBeforeMount(() => {
+	year.value = '2024'
+})
 const yearOptions = ref([
 	{
 		label: '2023',
@@ -102,223 +140,189 @@ const monthOptions = ref(
 	}))
 )
 
-function createColumns() {
-	return [
-		{
-			title: '序号',
-			key: 'no',
-			align: 'center',
-		},
-		{
-			title: '卫星',
-			key: 'satellite',
-			align: 'center',
-		},
-		{
-			title: '成像时间',
-			key: 'time',
-			width: '180px',
-			align: 'center',
-		},
-		{
-			title: '中心经度',
-			key: 'longitude',
-			align: 'center',
-		},
-		{
-			title: '中心纬度',
-			key: 'latitude',
-			align: 'center',
-		},
-		{
-			title: '产品级别',
-			key: 'level',
-			align: 'center',
-		},
-		{
-			title: '云量',
-			key: 'cloud',
-			align: 'center',
-		},
-		{
-			title: '名称',
-			key: 'name',
-			width: '420px',
-			align: 'center',
-		},
-	]
-}
-const columns = createColumns()
-
+const columns = ref([])
 const tableData = computed(() => {
-	if (currentIndex.value !== 0 || currentRegion.value !== '里水河流域') {
-		return []
+	if (currentBtn.value === '高分卫星影像') {
+		columns.value = highImageColumns.value
+		return filterData(highImageList.value)
+	} else if (currentBtn.value === '物化检测数据') {
+		columns.value = physicalChemicalColumns.value
+		return filterData(physicalChemicalList.value)
+	} else if (currentBtn.value === '多光谱卫星影像') {
+		columns.value = multispectralColumns.value
+		return filterData(multispectralList.value)
+	} else if (currentBtn.value === '无人机航拍影像') {
+		columns.value = uavColumns.value
+		return filterData(uavList.value)
 	}
-	let no = 0
-	return data.filter((item) => {
-		const [yearValue, monthValue] = item.time.split('-').slice(0, 2)
-		const yearMatch = yearValue === year.value
-		const monthMatch = !month.value || monthValue === month.value
-		if (yearMatch && monthMatch) {
-			no++
-			item.no = no
-			return true
-		}
-	})
-})
-const data = [
-	{
-		no: 1,
-		satellite: '高分六号',
-		time: '2024-10-10 11:07:47',
-		longitude: 112.617497,
-		latitude: 23.177147,
-		level: 'L1A',
-		cloud: '10%',
-		name: 'GF6_PMS_E112.6_N23.2_20241010_L1A1420501495',
-	},
-	{
-		no: 2,
-		satellite: '高分六号',
-		time: '2024-09-15 10:59:58',
-		longitude: 112.692758,
-		latitude: 23.069888,
-		level: 'L1A',
-		cloud: '20%',
-		name: 'GF6_PMS_E112.7_N23.1_20240915_L1A1420492802',
-	},
-	{
-		no: 3,
-		satellite: '高分一号',
-		time: '2024-09-01 11:05:22',
-		longitude: 113.132068,
-		latitude: 23.201506,
-		level: 'L1A',
-		cloud: '80%',
-		name: 'GF1_PMS2_E113.1_N23.2_20240901_L1A13546819001',
-	},
-	{
-		no: 4,
-		satellite: '高分二号',
-		time: '2024-09-01 09:38:55',
-		longitude: 113.133555,
-		latitude: 23.155083,
-		level: 'L1A',
-		cloud: '30%',
-		name: 'GF2_PMS1_E113.1_N23.2_20240901_L1A14074806001',
-	},
-	{
-		no: 5,
-		satellite: '高分二号',
-		time: '2024-09-01 09:38:52',
-		longitude: 113.174919,
-		latitude: 23.333917,
-		level: 'L1A',
-		cloud: '45%',
-		name: 'GF2_PMS1_E113.2_N23.3_20240901_L1A14074805001',
-	},
-	{
-		no: 6,
-		satellite: '高分六号',
-		time: '2024-08-05 11:01:17',
-		longitude: 112.870716,
-		latitude: 23.070571,
-		level: 'L1A',
-		cloud: '5%',
-		name: 'GF6_PMS_E112.9_N23.0_20240805_L1A1420477130',
-	},
-	{
-		no: 7,
-		satellite: '高分二号',
-		time: '2024-02-12 09:49:59',
-		longitude: 113.178436,
-		latitude: 23.154322,
-		level: 'L1A',
-		cloud: '1%',
-		name: 'GF2_PMS1_E113.2_N23.2_20240212_L1A13669312001',
-	},
-	{
-		no: 8,
-		satellite: '高分二号',
-		time: '2024-02-12 09:49:57',
-		longitude: 113.218856,
-		latitude: 23.33312,
-		level: 'L1A',
-		cloud: '1%',
-		name: 'GF2_PMS1_E113.2_N23.3_20240212_L1A13669311001',
-	},
-	{
-		no: 9,
-		satellite: '高分六号',
-		time: '2024-02-11 11:16:15',
-		longitude: 113.325491,
-		latitude: 23.179218,
-		level: 'L1A',
-		cloud: '1%',
-		name: 'GF6_PMS_E113.3_N23.2_20240211_L1A1420416047',
-	},
-	{
-		no: 10,
-		satellite: '高分六号',
-		time: '2024-01-01 11:18:01',
-		longitude: 113.287604,
-		latitude: 23.178508,
-		level: 'L1A',
-		cloud: '20%',
-		name: 'GF6_PMS_E113.3_N23.2_20240101_L1A1420401731',
-	},
-	{
-		no: 11,
-		satellite: '高分六号',
-		time: '2023-12-28 11:20:41',
-		longitude: 112.649343,
-		latitude: 22.652986,
-		level: 'L1A',
-		cloud: '5%',
-		name: 'GF6_PMS_E112.6_N22.7_20231228_L1A1420400186',
-	},
-	{
-		no: 12,
-		satellite: '高分六号',
-		time: '2023-12-28 11:20:30',
-		longitude: 112.810508,
-		latitude: 23.802812,
-		level: 'L1A',
-		cloud: '5%',
-		name: 'GF6_PMS_E112.8_N23.8_20231228_L1A1420400170',
-	},
-	{
-		no: 13,
-		satellite: '高分二号',
-		time: '2023-12-15 09:57:54',
-		longitude: 113.032367,
-		latitude: 23.113294,
-		level: 'L1A',
-		cloud: '60%',
-		name: 'GF2_PMS2_E113.0_N23.1_20231215_L1A13536443001',
-	},
-	{
-		no: 14,
-		satellite: '高分二号',
-		time: '2023-12-15 09:57:51',
-		longitude: 113.073078,
-		latitude: 23.292094,
-		level: 'L1A',
-		cloud: '40%',
-		name: 'GF2_PMS2_E113.1_N23.3_20231215_L1A13536442001',
-	},
-]
 
-const pagination = ref({
-	pageSize: 12,
+	function filterData(data) {
+		let no = 0
+		return data.filter((item) => {
+			const yearMatch = item.year == year.value
+			const monthMatch = !month.value || item.month == month.value
+			if (yearMatch && monthMatch && item['区域'] == currentRegion.value) {
+				no++
+				item.no = no
+				return true
+			}
+		})
+	}
 })
+
+/**
+ * 里水河浮标
+ */
+const asyncTableData = ref([])
+const fubiaoColumns = lishuiFubiaoColumns()
+onMounted(() => {
+	getData()
+})
+const loading = ref(false)
+const getData = async () => {
+	loading.value = true
+	try {
+		let startTime = `${year.value}-01-01 00:00:00`
+		let endTime = `${year.value}-12-31 23:59:59`
+		if (month.value) {
+			const monthStr = month.value.padStart(2, '0')
+			startTime = `${year.value}-${monthStr}-01 00:00:00`
+			endTime = `${year.value}-${monthStr}-31 23:59:59`
+		}
+		const query = {
+			current: page.value,
+			size: pageSize.value,
+			startTime,
+			endTime,
+		}
+		const res = await monitorDataList(query)
+		if (res.data.success) {
+			pageCount.value = res.data.info.pages
+			res.data.info.records.forEach((e, index) => {
+				e.no = index + 1
+			})
+			asyncTableData.value = res.data.info.records
+		}
+	} finally {
+		loading.value = false
+	}
+}
+
+const updatePageSize = async () => {
+	page.value = 1
+	await getData()
+}
+
+/**
+ * 修改时间
+ */
+const changeTime = async () => {
+	page.value = 1
+	await getData()
+}
+
+/**
+ * 页码
+ */
+const page = ref(1)
+const pageSize = ref(10)
+const pageSizes = ref([10, 20, 30])
+const pageCount = ref(0)
 
 const height = ref(200)
-
 onMounted(() => {
 	const container = document.querySelector('.table-container')
 	height.value = container.clientHeight - 12
 })
+
+/**
+ * 生成列
+ */
+const createColumns = (item) => {
+	const column = [
+		{
+			title: '序号',
+			key: 'no',
+			align: 'center',
+			width: 80,
+		},
+	]
+	Object.keys(item || {}).map((key, index) => {
+		if (key !== 'year' && key !== 'month') {
+			column.push({
+				title: key,
+				key: key,
+				align: 'center',
+				ellipsis: {
+					tooltip: true,
+				},
+			})
+		}
+	})
+	return column
+}
+
+/**
+ * 1.高分影像数据
+ */
+const highImageList = ref([])
+const highImageColumns = ref([])
+onMounted(async () => {
+	const data = await readExcel('高分卫星影像.xlsx')
+	highImageColumns.value = createColumns(data[0])
+	console.log(highImageColumns.value)
+	console.log(data)
+	highImageList.value = data
+})
+
+/**
+ * 2.多光谱卫星影像
+ */
+const multispectralList = ref([])
+const multispectralColumns = ref([])
+onMounted(async () => {
+	const data = await readExcel('多光谱卫星影像.xlsx')
+	multispectralColumns.value = createColumns(data[0])
+	multispectralList.value = data
+})
+/**
+ * 3.无人机航拍影像
+ */
+const uavList = ref([])
+const uavColumns = ref([])
+onMounted(async () => {
+	const data = await readExcel('无人机航拍影像.xlsx')
+	uavColumns.value = createColumns(data[0])
+	uavList.value = data
+})
+
+/**
+ * 5.物化检测数据
+ */
+const physicalChemicalList = ref([])
+const physicalChemicalColumns = ref([])
+onMounted(async () => {
+	const data = await readExcel('物化检测数据.xlsx')
+	physicalChemicalColumns.value = createColumns(data[0])
+	physicalChemicalList.value = data
+})
+
+/**
+ * 读取excel文件数据
+ */
+const readExcel = async (fileName) => {
+	// 读取 Excel 文件
+	const response = await fetch(`${fileName}?t=${Date.now()}`) // 访问 public 文件夹中的文件
+	const data = await response.arrayBuffer() // 以 ArrayBuffer 读取文件
+	const workbook = XLSX.read(data) // 解析文件
+
+	// 假设我们只处理第一个工作表
+	const firstSheetName = workbook.SheetNames[0]
+	const worksheet = workbook.Sheets[firstSheetName]
+
+	// 转换工作表为 JSON
+	return XLSX.utils.sheet_to_json(worksheet) || []
+}
 </script>
 
 <style scoped lang="scss">
@@ -405,6 +409,9 @@ onMounted(() => {
 				margin: 0 14px;
 				background: none !important;
 				border: 1px solid #adbee0 !important;
+				:deep(.n-base-selection-input__content) {
+					color: #333639 !important;
+				}
 			}
 		}
 		.table-container {
@@ -414,8 +421,30 @@ onMounted(() => {
 				background-color: #4874cb !important;
 			}
 		}
+		.n-pagination {
+			margin-top: 10px;
+			justify-content: flex-end;
+		}
 	}
 }
 </style>
 
-<style lang="scss"></style>
+<style lang="scss">
+.n-base-select-menu {
+	background-color: #fff !important;
+}
+
+.n-base-select-option {
+	&:hover {
+		&::before {
+			background-color: #f3f3f5 !important;
+		}
+	}
+}
+
+.n-base-select-option--pending {
+	&::before {
+		background-color: #f3f3f5 !important;
+	}
+}
+</style>
